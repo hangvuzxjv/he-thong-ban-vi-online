@@ -1,0 +1,7 @@
+﻿/app/config/database.php
+/public/uploads/products/*
+!/public/uploads/products/.gitkeep
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
