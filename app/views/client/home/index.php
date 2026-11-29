@@ -1,29 +1,68 @@
-﻿<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <title><?= $title ?></title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body class="bg-light">
-    <div class="container py-5">
-        <div class="alert alert-success">
-            <h4>Kết nối MVC & Laragon MySQL thành công!</h4>
-            <p class="mb-0">Dữ liệu mẫu lấy trực tiếp từ bảng <strong>products</strong>:</p>
-        </div>
-        <div class="row">
-            <?php foreach ($products as $item): ?>
-                <div class="col-md-3 mb-3">
-                    <div class="card h-100 shadow-sm">
-                        <div class="card-body">
-                            <h6 class="card-title"><?= htmlspecialchars($item['name']) ?></h6>
-                            <p class="text-muted small mb-1">Chất liệu: <?= htmlspecialchars($item['material']) ?></p>
-                            <p class="text-danger fw-bold mb-0"><?= number_format($item['sale_price'] ?? $item['price']) ?> đ</p>
-                        </div>
-                    </div>
-                </div>
-            <?php endforeach; ?>
+﻿<?php require_once APP_ROOT . '/views/client/layouts/header.php'; ?>
+
+<div class="bg-dark text-white py-5 mb-5" style="background: linear-gradient(135deg, #1e1e1e 0%, #3d2b1f 100%);">
+    <div class="container py-4">
+        <div class="row align-items-center">
+            <div class="col-lg-7">
+                <span class="badge bg-warning text-dark mb-2">BỘ SƯU TẬP MỚI 2026</span>
+                <h1 class="display-5 fw-bold mb-3">Tinh Hoa Ví Da Thủ Công Đẳng Cấp</h1>
+                <p class="lead text-light opacity-75 mb-4">Chất liệu da bò thật nguyên tấm, thiết kế tối giản sang trọng. Miễn phí khắc tên laser cá nhân hóa và hộp quà cao cấp.</p>
+                <a href="<?= BASE_URL ?>/product" class="btn btn-warning btn-lg px-4 fw-bold">Khám phá ngay</a>
+            </div>
         </div>
     </div>
-</body>
-</html>
+</div>
+
+<div class="container">
+    <h4 class="fw-bold mb-3">Danh mục nổi bật</h4>
+    <div class="row g-3 mb-5">
+        <?php foreach ($categories as $cat): ?>
+        <div class="col-md-3 col-6">
+            <a href="<?= BASE_URL ?>/product?cat=<?= $cat['id'] ?>" class="text-decoration-none">
+                <div class="card border-0 shadow-sm text-center p-3 h-100 product-card">
+                    <h6 class="fw-bold text-dark mb-1"><?= htmlspecialchars($cat['name']) ?></h6>
+                    <small class="text-muted"><?= htmlspecialchars($cat['description']) ?></small>
+                </div>
+            </a>
+        </div>
+        <?php endforeach; ?>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold mb-0">Mẫu ví mới nhất</h4>
+        <a href="<?= BASE_URL ?>/product" class="btn btn-outline-dark btn-sm">Xem tất cả &rarr;</a>
+    </div>
+
+    <div class="row g-4">
+        <?php foreach ($products as $p): ?>
+        <div class="col-lg-3 col-md-4 col-6">
+            <div class="card h-100 border-0 shadow-sm product-card">
+                <a href="<?= BASE_URL ?>/product/detail/<?= $p['id'] ?>">
+                    <img src="<?= BASE_URL ?>/public/uploads/products/<?= htmlspecialchars($p['thumbnail']) ?>" class="card-img-top object-fit-cover" style="height: 220px;" onerror="this.src='https://placehold.co/400x300?text=Leather+Wallet'">
+                </a>
+                <div class="card-body d-flex flex-column">
+                    <small class="text-muted"><?= htmlspecialchars($p['category_name']) ?></small>
+                    <h6 class="card-title fw-bold mt-1">
+                        <a href="<?= BASE_URL ?>/product/detail/<?= $p['id'] ?>" class="text-dark text-decoration-none">
+                            <?= htmlspecialchars($p['name']) ?>
+                        </a>
+                    </h6>
+                    <div class="mt-auto pt-2">
+                        <?php if ($p['sale_price']): ?>
+                            <span class="text-danger fw-bold fs-6"><?= number_format($p['sale_price']) ?> đ</span>
+                            <small class="text-decoration-line-through text-muted ms-1"><?= number_format($p['price']) ?> đ</small>
+                        <?php else: ?>
+                            <span class="text-dark fw-bold fs-6"><?= number_format($p['price']) ?> đ</span>
+                        <?php endif; ?>
+                    </div>
+                </div>
+                <div class="card-footer bg-white border-0 pt-0">
+                    <a href="<?= BASE_URL ?>/product/detail/<?= $p['id'] ?>" class="btn btn-dark btn-sm w-100">Chọn màu & Mua</a>
+                </div>
+            </div>
+        </div>
+        <?php endforeach; ?>
+    </div>
+</div>
+
+<?php require_once APP_ROOT . '/views/client/layouts/footer.php'; ?>
