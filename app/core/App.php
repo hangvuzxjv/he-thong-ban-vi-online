@@ -8,6 +8,7 @@ class App {
     public function __construct() {
         $url = $this->parseUrl();
 
+        // Kiểm tra nếu URL bắt đầu bằng 'admin'
         if (isset($url[0]) && strtolower($url[0]) === 'admin') {
             $this->folder = 'admin';
             $this->controller = 'DashboardController';
@@ -15,34 +16,41 @@ class App {
             $url = array_values($url);
         }
 
+        // Xác định tên Controller
         if (isset($url[0])) {
             $controllerName = ucfirst($url[0]) . 'Controller';
-            if (file_exists(APP_ROOT . "/controllers/{$this->folder}/{$controllerName}.php")) {
+            $controllerPath = APP_ROOT . '/controllers/' . $this->folder . '/' . $controllerName . '.php';
+            if (file_exists($controllerPath)) {
                 $this->controller = $controllerName;
                 unset($url[0]);
+                $url = array_values($url);
             }
         }
 
-        $controllerFile = APP_ROOT . "/controllers/{$this->folder}/{$this->controller}.php";
-        if (!file_exists($controllerFile)) {
-            die("Trang không tồn tại (Controller {$this->folder}/{$this->controller} chưa được tạo).");
+        $targetControllerFile = APP_ROOT . '/controllers/' . $this->folder . '/' . $this->controller . '.php';
+        if (!file_exists($targetControllerFile)) {
+            die("Không tìm thấy Controller: " . $this->folder . "/" . $this->controller);
         }
 
-        require_once $controllerFile;
+        require_once $targetControllerFile;
         $this->controller = new $this->controller;
 
-        if (isset($url[1])) {
-            if (method_exists($this->controller, $url[1])) {
-                $this->method = $url[1];
-                unset($url[1]);
+        // Xác định Method (Action)
+        if (isset($url[0])) {
+            if (method_exists($this->controller, $url[0])) {
+                $this->method = $url[0];
+                unset($url[0]);
+                $url = array_values($url);
             }
         }
 
+        // Lấy các tham số còn lại
         $this->params = $url ? array_values($url) : [];
+
         call_user_func_array([$this->controller, $this->method], $this->params);
     }
 
-    private function parseUrl() {
+    public function parseUrl() {
         if (isset($_GET['url'])) {
             return explode('/', filter_var(rtrim($_GET['url'], '/'), FILTER_SANITIZE_URL));
         }

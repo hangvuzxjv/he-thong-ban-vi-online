@@ -1,5 +1,5 @@
-﻿<IfModule mod_rewrite.c>
-    RewriteEngine On
-    RewriteRule ^$ public/ [L]
-    RewriteRule (.*) public/ [L]
-</IfModule>
+﻿RewriteEngine On
+
+# Chuyển hướng mọi request vào thư mục public/
+RewriteRule ^$ public/ [L]
+RewriteRule (.*) public/$1 [L]
