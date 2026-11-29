@@ -1,5 +1,16 @@
 ﻿<?php
-define('BASE_URL', 'http://localhost/shop-ban-vi');
-define('SITE_NAME', 'Cửa Hàng Ví Da Cao Cấp');
-define('APP_ROOT', dirname(dirname(__FILE__)));
-define('PUBLIC_ROOT', dirname(APP_ROOT) . '/public');
+if (!defined('BASE_URL')) {
+    define('BASE_URL', 'http://localhost/shop-ban-vi');
+}
+if (!defined('APP_ROOT')) {
+    define('APP_ROOT', dirname(__DIR__));
+}
+if (!defined('PUBLIC_ROOT')) {
+    define('PUBLIC_ROOT', dirname(APP_ROOT) . '/public');
+}
+
+// Cấu hình kết nối MySQL (Laragon)
+if (!defined('DB_HOST')) define('DB_HOST', 'localhost');
+if (!defined('DB_USER')) define('DB_USER', 'root');
+if (!defined('DB_PASS')) define('DB_PASS', '');
+if (!defined('DB_NAME')) define('DB_NAME', 'shop_ban_vi');
