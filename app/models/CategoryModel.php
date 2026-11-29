@@ -1,0 +1,24 @@
+<?php
+class CategoryModel extends Database {
+    public function getAll() {
+        return $this->queryAll("SELECT * FROM categories ORDER BY id DESC");
+    }
+
+    public function getById($id) {
+        return $this->queryOne("SELECT * FROM categories WHERE id = ?", [$id]);
+    }
+
+    public function create($name, $slug, $description, $status) {
+        $sql = "INSERT INTO categories (name, slug, description, status) VALUES (?, ?, ?, ?)";
+        return $this->execute($sql, [$name, $slug, $description, $status]);
+    }
+
+    public function update($id, $name, $slug, $description, $status) {
+        $sql = "UPDATE categories SET name = ?, slug = ?, description = ?, status = ? WHERE id = ?";
+        return $this->execute($sql, [$name, $slug, $description, $status, $id]);
+    }
+
+    public function delete($id) {
+        return $this->execute("DELETE FROM categories WHERE id = ?", [$id]);
+    }
+}

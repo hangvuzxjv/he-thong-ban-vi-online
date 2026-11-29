@@ -23,4 +23,10 @@ class Controller {
         header("Location: " . BASE_URL . '/' . ltrim($url, '/'));
         exit();
     }
+
+    public function requireAdmin() {
+        if (!isset($_SESSION['user']) || $_SESSION['user']['role'] !== 'admin') {
+            $this->redirect('auth/login');
+        }
+    }
 }
