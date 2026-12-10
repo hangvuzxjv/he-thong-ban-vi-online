@@ -20,6 +20,10 @@ class ClientOrderModel extends Database {
     }
 
     public function createOrder($data, $cartItems) {
+        if (!in_array($data['payment_method'] ?? '', ['COD', 'BANKING'], true)) {
+            throw new DomainException('Phương thức thanh toán không hợp lệ.');
+        }
+
         $this->conn->beginTransaction();
 
         try {
@@ -87,8 +91,8 @@ class ClientOrderModel extends Database {
 
             $this->execute(
                 "INSERT INTO orders
-                    (user_id, coupon_id, discount_amount, customer_name, phone, shipping_address, total_money, payment_method, status, stock_restocked)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', 0)",
+                    (user_id, coupon_id, discount_amount, customer_name, phone, shipping_address, total_money, payment_method, payment_status, status, stock_restocked)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'unpaid', 'pending', 0)",
                 [
                     $data['user_id'],
                     $couponId,
