@@ -24,6 +24,7 @@
                 </ul>
 
                 <form action="<?= BASE_URL ?>/cart/add" method="POST">
+                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
                     <input type="hidden" name="product_id" value="<?= $product['id'] ?>">
 
                     <div class="mb-3">
@@ -69,6 +70,7 @@
         <h5 class="fw-bold mb-3">Đánh giá từ khách hàng (<?= count($reviews) ?>)</h5>
         <?php if (isset($_SESSION['user'])): ?>
             <form method="POST" class="mb-4 bg-light p-3 rounded">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
                 <div class="row g-2 mb-2">
                     <div class="col-md-3">
                         <select name="rating" class="form-select form-select-sm">

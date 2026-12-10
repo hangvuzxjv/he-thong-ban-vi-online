@@ -10,9 +10,12 @@ class ProductController extends Controller {
 
     public function index() {
         $products = $this->productModel->getAllAdmin();
+        $notice = $_SESSION['product_notice'] ?? '';
+        unset($_SESSION['product_notice']);
         $this->view('admin/products/index', [
             'title' => 'Quản lý sản phẩm ví',
-            'products' => $products
+            'products' => $products,
+            'notice' => $notice
         ]);
     }
 
@@ -20,7 +23,17 @@ class ProductController extends Controller {
         $categories = $this->categoryModel->getAll();
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $thumbnail = $this->uploadImage($_FILES['thumbnail'] ?? null, 'default-wallet.jpg');
+            try {
+                $thumbnail = $this->uploadImage($_FILES['thumbnail'] ?? null, 'default-wallet.jpg');
+            } catch (RuntimeException $e) {
+                $this->view('admin/products/form', [
+                    'title' => 'Thêm sản phẩm ví mới',
+                    'categories' => $categories,
+                    'product' => null,
+                    'error' => $e->getMessage()
+                ]);
+                return;
+            }
 
             $productId = $this->productModel->create([
                 'category_id' => $_POST['category_id'],
@@ -61,7 +74,17 @@ class ProductController extends Controller {
         $categories = $this->categoryModel->getAll();
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $thumbnail = $this->uploadImage($_FILES['thumbnail'] ?? null, $product['thumbnail']);
+            try {
+                $thumbnail = $this->uploadImage($_FILES['thumbnail'] ?? null, $product['thumbnail']);
+            } catch (RuntimeException $e) {
+                $this->view('admin/products/form', [
+                    'title' => 'Cập nhật sản phẩm ví',
+                    'categories' => $categories,
+                    'product' => $product,
+                    'error' => $e->getMessage()
+                ]);
+                return;
+            }
 
             $this->productModel->update($id, [
                 'category_id' => $_POST['category_id'],
@@ -85,7 +108,14 @@ class ProductController extends Controller {
     }
 
     public function delete($id) {
-        $this->productModel->delete($id);
+        $this->requirePost();
+        if ($this->productModel->hasOrderHistory($id)) {
+            $this->productModel->hide($id);
+            $_SESSION['product_notice'] = 'Sản phẩm đã có trong đơn hàng nên đã được ẩn thay vì xóa.';
+        } else {
+            $this->productModel->delete($id);
+            $_SESSION['product_notice'] = 'Đã xóa sản phẩm.';
+        }
         $this->redirect('admin/product');
     }
 
@@ -106,30 +136,65 @@ class ProductController extends Controller {
         }
 
         $variants = $this->productModel->getVariants($productId);
+        $notice = $_SESSION['variant_notice'] ?? '';
+        unset($_SESSION['variant_notice']);
         $this->view('admin/products/variants', [
             'title' => 'Biến thể màu sắc: ' . $product['name'],
             'product' => $product,
-            'variants' => $variants
+            'variants' => $variants,
+            'notice' => $notice
         ]);
     }
 
     public function deleteVariant($variantId, $productId) {
-        $this->productModel->deleteVariant($variantId);
+        $this->requirePost();
+        if ($this->productModel->hasVariantOrderHistory($variantId)) {
+            $_SESSION['variant_notice'] = 'Không thể xóa biến thể đã xuất hiện trong đơn hàng.';
+        } else {
+            $this->productModel->deleteVariant($variantId);
+            $_SESSION['variant_notice'] = 'Đã xóa biến thể.';
+        }
         $this->redirect("admin/product/variants/$productId");
     }
 
     private function uploadImage($file, $default) {
-        if ($file && $file['error'] === UPLOAD_ERR_OK) {
-            $ext = pathinfo($file['name'], PATHINFO_EXTENSION);
-            $filename = time() . '_' . uniqid() . '.' . $ext;
-            $targetDir = PUBLIC_ROOT . '/uploads/products/';
-            if (!is_dir($targetDir)) {
-                mkdir($targetDir, 0777, true);
-            }
-            if (move_uploaded_file($file['tmp_name'], $targetDir . $filename)) {
-                return $filename;
-            }
+        if (!is_array($file) || ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+            return $default;
         }
-        return $default;
+
+        $tmpName = $file['tmp_name'] ?? '';
+        if ($file['error'] !== UPLOAD_ERR_OK || !is_string($tmpName) || $tmpName === '' || !is_uploaded_file($tmpName)) {
+            throw new RuntimeException('Không thể tải ảnh lên.');
+        }
+
+        $size = filesize($tmpName);
+        if ($size === false || $size > 2 * 1024 * 1024) {
+            throw new RuntimeException('Ảnh không được vượt quá 2 MB.');
+        }
+
+        $finfo = new finfo(FILEINFO_MIME_TYPE);
+        $mime = $finfo->file($tmpName);
+        $extensions = [
+            'image/jpeg' => 'jpg',
+            'image/png' => 'png',
+            'image/webp' => 'webp'
+        ];
+        if (!isset($extensions[$mime])) {
+            throw new RuntimeException('Chỉ chấp nhận ảnh JPG, PNG hoặc WebP.');
+        }
+
+        $filename = bin2hex(random_bytes(16)) . '.' . $extensions[$mime];
+        $targetDir = PUBLIC_ROOT . '/uploads/products/';
+        if (!is_dir($targetDir) && !mkdir($targetDir, 0755, true) && !is_dir($targetDir)) {
+            throw new RuntimeException('Không thể tạo thư mục lưu ảnh.');
+        }
+        if (!chmod($targetDir, 0755)) {
+            throw new RuntimeException('Không thể thiết lập quyền thư mục lưu ảnh.');
+        }
+        if (!move_uploaded_file($tmpName, $targetDir . $filename)) {
+            throw new RuntimeException('Không thể lưu ảnh đã tải lên.');
+        }
+
+        return $filename;
     }
 }

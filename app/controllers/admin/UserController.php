@@ -15,6 +15,7 @@ class UserController extends Controller {
     }
 
     public function toggle($id) {
+        $this->requirePost();
         $this->userModel->toggleStatus($id);
         $this->redirect('admin/user');
     }

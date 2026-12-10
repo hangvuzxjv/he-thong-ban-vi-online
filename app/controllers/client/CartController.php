@@ -100,6 +100,7 @@ class CartController extends Controller {
     }
 
     public function remove($key) {
+        $this->requirePost();
         unset($_SESSION['cart'][$key]);
         $this->redirect('cart');
     }

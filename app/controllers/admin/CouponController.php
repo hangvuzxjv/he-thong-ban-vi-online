@@ -26,6 +26,7 @@ class CouponController extends Controller {
     }
 
     public function delete($id) {
+        $this->requirePost();
         $this->couponModel->delete($id);
         $this->redirect('admin/coupon');
     }
