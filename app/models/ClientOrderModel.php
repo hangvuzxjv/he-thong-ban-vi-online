@@ -9,37 +9,118 @@ class ClientOrderModel extends Database {
     }
 
     public function getValidCoupon($code, $subtotal) {
-        $sql = "SELECT * FROM coupons WHERE code = ? AND expiry_date >= CURDATE() AND min_order <= ?";
+        $sql = "SELECT * FROM coupons
+                WHERE code = ?
+                AND status = 1
+                AND expiry_date >= CURDATE()
+                AND min_order <= ?
+                AND (usage_limit IS NULL OR usage_count < usage_limit)";
         return $this->queryOne($sql, [strtoupper($code), $subtotal]);
     }
 
     public function createOrder($data, $cartItems) {
-        $sql = "INSERT INTO orders (user_id, coupon_id, customer_name, phone, shipping_address, total_money, payment_method, status) 
-                VALUES (?, ?, ?, ?, ?, ?, ?, 'pending')";
-        $this->execute($sql, [
-            $data['user_id'],
-            $data['coupon_id'],
-            $data['customer_name'],
-            $data['phone'],
-            $data['shipping_address'],
-            $data['total_money'],
-            $data['payment_method']
-        ]);
+        $this->conn->beginTransaction();
 
-        $orderId = $this->lastInsertId();
+        try {
+            $subtotal = 0;
+            $quantities = [];
+            foreach ($cartItems as $item) {
+                $variantId = (int)($item['variant_id'] ?? 0);
+                $quantity = (int)($item['quantity'] ?? 0);
+                if ($variantId <= 0 || $quantity <= 0) {
+                    throw new DomainException('Giỏ hàng có sản phẩm hoặc số lượng không hợp lệ.');
+                }
 
-        foreach ($cartItems as $item) {
-            $detailSql = "INSERT INTO order_details (order_id, variant_id, quantity, price, custom_note) 
-                          VALUES (?, ?, ?, ?, ?)";
-            $this->execute($detailSql, [
-                $orderId,
-                $item['variant_id'],
-                $item['quantity'],
-                $item['price'],
-                $item['custom_note']
-            ]);
+                $quantities[$variantId] = ($quantities[$variantId] ?? 0) + $quantity;
+                $subtotal += (int)($item['price'] ?? 0) * $quantity;
+            }
+
+            if (empty($quantities)) {
+                throw new DomainException('Giỏ hàng trống.');
+            }
+
+            $coupon = null;
+            $couponId = !empty($data['coupon_id']) ? (int)$data['coupon_id'] : null;
+            $discount = 0;
+            if ($couponId !== null) {
+                $coupon = $this->queryOne(
+                    "SELECT * FROM coupons
+                     WHERE id = ?
+                     AND status = 1
+                     AND expiry_date >= CURDATE()
+                     AND min_order <= ?
+                     AND (usage_limit IS NULL OR usage_count < usage_limit)
+                     FOR UPDATE",
+                    [$couponId, $subtotal]
+                );
+                if (!$coupon) {
+                    throw new DomainException('Mã giảm giá không còn hợp lệ. Vui lòng áp dụng lại.');
+                }
+
+                $discount = $coupon['discount_type'] === 'percent'
+                    ? (int)round($subtotal * (float)$coupon['discount_value'] / 100)
+                    : (int)$coupon['discount_value'];
+                $discount = min($subtotal, max(0, $discount));
+            }
+
+            ksort($quantities, SORT_NUMERIC);
+            foreach ($quantities as $variantId => $quantity) {
+                $variant = $this->queryOne(
+                    "SELECT stock_quantity FROM product_variants WHERE id = ? FOR UPDATE",
+                    [$variantId]
+                );
+                if (!$variant || (int)$variant['stock_quantity'] < $quantity) {
+                    throw new DomainException('Sản phẩm trong giỏ không đủ tồn kho. Vui lòng cập nhật số lượng.');
+                }
+
+                $this->execute(
+                    "UPDATE product_variants SET stock_quantity = stock_quantity - ? WHERE id = ?",
+                    [$quantity, $variantId]
+                );
+            }
+
+            $this->execute(
+                "INSERT INTO orders
+                    (user_id, coupon_id, discount_amount, customer_name, phone, shipping_address, total_money, payment_method, status, stock_restocked)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', 0)",
+                [
+                    $data['user_id'],
+                    $couponId,
+                    $discount,
+                    $data['customer_name'],
+                    $data['phone'],
+                    $data['shipping_address'],
+                    max(0, $subtotal - $discount),
+                    $data['payment_method']
+                ]
+            );
+
+            $orderId = $this->lastInsertId();
+            foreach ($cartItems as $item) {
+                $this->execute(
+                    "INSERT INTO order_details (order_id, variant_id, quantity, price, custom_note)
+                     VALUES (?, ?, ?, ?, ?)",
+                    [
+                        $orderId,
+                        (int)$item['variant_id'],
+                        (int)$item['quantity'],
+                        (int)$item['price'],
+                        $item['custom_note'] ?? null
+                    ]
+                );
+            }
+
+            if ($couponId !== null) {
+                $this->execute("UPDATE coupons SET usage_count = usage_count + 1 WHERE id = ?", [$couponId]);
+            }
+
+            $this->conn->commit();
+            return $orderId;
+        } catch (Throwable $e) {
+            if ($this->conn->inTransaction()) {
+                $this->conn->rollBack();
+            }
+            throw $e;
         }
-
-        return $orderId;
     }
 }

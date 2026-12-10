@@ -2,6 +2,9 @@
 
 <div class="container py-4">
     <h4 class="fw-bold mb-4"><?= $title ?></h4>
+    <?php if (!empty($cartError)): ?>
+        <div class="alert alert-danger"><?= htmlspecialchars($cartError, ENT_QUOTES, 'UTF-8') ?></div>
+    <?php endif; ?>
     <?php if (empty($cart)): ?>
         <div class="alert alert-warning">Giỏ hàng trống. <a href="<?= BASE_URL ?>/product">Chọn mua ví ngay</a></div>
     <?php else: ?>
