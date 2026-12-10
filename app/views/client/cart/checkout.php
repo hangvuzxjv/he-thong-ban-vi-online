@@ -1,20 +1,20 @@
 <?php require_once APP_ROOT . '/views/client/layouts/header.php'; ?>
 
 <div class="container py-4">
-    <h4 class="fw-bold mb-4"><?= $title ?></h4>
+    <h4 class="fw-bold mb-4"><?= e($title) ?></h4>
     <div class="row g-4">
         <div class="col-md-7">
             <div class="card border-0 shadow-sm">
                 <div class="card-body p-4">
                     <h5 class="fw-bold mb-3">Thông tin người nhận hàng</h5>
                     <?php if (!empty($error)): ?>
-                        <div class="alert alert-danger"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></div>
+                        <div class="alert alert-danger"><?= e($error) ?></div>
                     <?php endif; ?>
                     <form method="POST">
-                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+                        <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
                         <div class="mb-3">
                             <label class="form-label">Họ và tên <span class="text-danger">*</span></label>
-                            <input type="text" name="customer_name" class="form-control" required value="<?= htmlspecialchars($_SESSION['user']['name'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                            <input type="text" name="customer_name" class="form-control" required value="<?= e($_SESSION['user']['name'] ?? '') ?>">
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Số điện thoại <span class="text-danger">*</span></label>
@@ -48,7 +48,7 @@
                     <?php foreach ($cart as $item): ?>
                         <div class="d-flex justify-content-between border-bottom py-2 small">
                             <div>
-                                <strong><?= htmlspecialchars($item['product_name']) ?></strong> (<?= htmlspecialchars($item['color_name']) ?>) x <?= $item['quantity'] ?>
+                                <strong><?= e($item['product_name']) ?></strong> (<?= e($item['color_name']) ?>) x <?= e($item['quantity']) ?>
                             </div>
                             <span><?= number_format($item['price'] * $item['quantity']) ?> đ</span>
                         </div>

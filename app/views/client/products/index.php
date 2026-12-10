@@ -9,26 +9,26 @@
                     <form method="GET" action="<?= BASE_URL ?>/product">
                         <div class="mb-3">
                             <label class="form-label fw-bold small">Từ khóa</label>
-                            <input type="text" name="q" class="form-control form-control-sm" value="<?= htmlspecialchars($keyword) ?>" placeholder="Nhập tên ví...">
+                            <input type="text" name="q" class="form-control form-control-sm" value="<?= e($keyword) ?>" placeholder="Nhập tên ví...">
                         </div>
                         <div class="mb-3">
                             <label class="form-label fw-bold small">Danh mục ví</label>
                             <select name="cat" class="form-select form-select-sm">
                                 <option value="0">-- Tất cả danh mục --</option>
                                 <?php foreach ($categories as $cat): ?>
-                                    <option value="<?= $cat['id'] ?>" <?= $categoryId == $cat['id'] ? 'selected' : '' ?>>
-                                        <?= htmlspecialchars($cat['name']) ?>
+                                    <option value="<?= e($cat['id']) ?>" <?= $categoryId == $cat['id'] ? 'selected' : '' ?>>
+                                        <?= e($cat['name']) ?>
                                     </option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
                         <div class="mb-3">
                             <label class="form-label fw-bold small">Giá từ (VNĐ)</label>
-                            <input type="number" name="min_price" class="form-control form-control-sm" min="0" value="<?= htmlspecialchars((string)($minPrice ?? ''), ENT_QUOTES, 'UTF-8') ?>">
+                            <input type="number" name="min_price" class="form-control form-control-sm" min="0" value="<?= e($minPrice ?? '') ?>">
                         </div>
                         <div class="mb-3">
                             <label class="form-label fw-bold small">Đến giá (VNĐ)</label>
-                            <input type="number" name="max_price" class="form-control form-control-sm" min="0" value="<?= htmlspecialchars((string)($maxPrice ?? ''), ENT_QUOTES, 'UTF-8') ?>">
+                            <input type="number" name="max_price" class="form-control form-control-sm" min="0" value="<?= e($maxPrice ?? '') ?>">
                         </div>
                         <div class="mb-3">
                             <label class="form-label fw-bold small">Tình trạng hàng</label>
@@ -54,7 +54,7 @@
         </div>
 
         <div class="col-md-9">
-            <h4 class="fw-bold mb-3"><?= $title ?> (<?= number_format($totalResults) ?> sản phẩm)</h4>
+            <h4 class="fw-bold mb-3"><?= e($title) ?> (<?= number_format($totalResults) ?> sản phẩm)</h4>
             <?php if (empty($products)): ?>
                 <div class="alert alert-warning">Chưa tìm thấy sản phẩm phù hợp. Hãy thử thay đổi từ khóa hoặc bộ lọc nhé.</div>
             <?php else: ?>
@@ -62,15 +62,15 @@
                     <?php foreach ($products as $p): ?>
                     <div class="col-md-4 col-6">
                         <div class="card h-100 border-0 shadow-sm product-card">
-                            <a href="<?= BASE_URL ?>/product/detail/<?= $p['id'] ?>">
-                                <img src="<?= BASE_URL ?>/public/uploads/products/<?= htmlspecialchars($p['thumbnail']) ?>" class="card-img-top object-fit-cover" style="height: 200px;" onerror="this.src='https://placehold.co/400x300?text=Leather+Wallet'">
+                            <a href="<?= BASE_URL ?>/product/detail/<?= e($p['id']) ?>">
+                                <img src="<?= BASE_URL ?>/uploads/products/<?= e($p['thumbnail']) ?>" class="card-img-top object-fit-cover" style="height: 200px;" onerror="this.src='https://placehold.co/400x300?text=Leather+Wallet'">
                             </a>
                             <div class="card-body d-flex flex-column">
-                                <small class="text-muted"><?= htmlspecialchars($p['category_name']) ?></small>
+                                <small class="text-muted"><?= e($p['category_name']) ?></small>
                                 <h6 class="fw-bold mt-1">
-                                    <a href="<?= BASE_URL ?>/product/detail/<?= $p['id'] ?>" class="text-dark text-decoration-none"><?= htmlspecialchars($p['name']) ?></a>
+                                    <a href="<?= BASE_URL ?>/product/detail/<?= e($p['id']) ?>" class="text-dark text-decoration-none"><?= e($p['name']) ?></a>
                                 </h6>
-                                <small class="text-secondary"><?= htmlspecialchars($p['material']) ?></small>
+                                <small class="text-secondary"><?= e($p['material']) ?></small>
                                 <div class="mt-auto pt-2">
                                     <?php if ($p['sale_price']): ?>
                                         <span class="text-danger fw-bold"><?= number_format($p['sale_price']) ?> đ</span>
@@ -81,7 +81,7 @@
                                 </div>
                             </div>
                             <div class="card-footer bg-white border-0 pt-0">
-                                <a href="<?= BASE_URL ?>/product/detail/<?= $p['id'] ?>" class="btn btn-dark btn-sm w-100">Xem chi tiết</a>
+                                <a href="<?= BASE_URL ?>/product/detail/<?= e($p['id']) ?>" class="btn btn-dark btn-sm w-100">Xem chi tiết</a>
                             </div>
                         </div>
                     </div>
@@ -102,15 +102,15 @@
                     <nav class="mt-4" aria-label="Phân trang sản phẩm">
                         <ul class="pagination justify-content-center">
                             <li class="page-item <?= $currentPage <= 1 ? 'disabled' : '' ?>">
-                                <a class="page-link" href="<?= BASE_URL ?>/product?<?= htmlspecialchars(http_build_query($paginationParams + ['page' => max(1, $currentPage - 1)]), ENT_QUOTES, 'UTF-8') ?>">Trước</a>
+                                <a class="page-link" href="<?= BASE_URL ?>/product?<?= e(http_build_query($paginationParams + ['page' => max(1, $currentPage - 1)])) ?>">Trước</a>
                             </li>
                             <?php for ($pageNumber = 1; $pageNumber <= $totalPages; $pageNumber++): ?>
                                 <li class="page-item <?= $pageNumber === $currentPage ? 'active' : '' ?>">
-                                    <a class="page-link" href="<?= BASE_URL ?>/product?<?= htmlspecialchars(http_build_query($paginationParams + ['page' => $pageNumber]), ENT_QUOTES, 'UTF-8') ?>"><?= $pageNumber ?></a>
+                                    <a class="page-link" href="<?= BASE_URL ?>/product?<?= e(http_build_query($paginationParams + ['page' => $pageNumber])) ?>"><?= e($pageNumber) ?></a>
                                 </li>
                             <?php endfor; ?>
                             <li class="page-item <?= $currentPage >= $totalPages ? 'disabled' : '' ?>">
-                                <a class="page-link" href="<?= BASE_URL ?>/product?<?= htmlspecialchars(http_build_query($paginationParams + ['page' => min($totalPages, $currentPage + 1)]), ENT_QUOTES, 'UTF-8') ?>">Sau</a>
+                                <a class="page-link" href="<?= BASE_URL ?>/product?<?= e(http_build_query($paginationParams + ['page' => min($totalPages, $currentPage + 1)])) ?>">Sau</a>
                             </li>
                         </ul>
                     </nav>

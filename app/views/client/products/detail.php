@@ -4,11 +4,11 @@
     <div class="card border-0 shadow-sm p-4 mb-4">
         <div class="row g-4">
             <div class="col-md-5">
-                <img src="<?= BASE_URL ?>/public/uploads/products/<?= htmlspecialchars($product['thumbnail']) ?>" class="img-fluid rounded border w-100" onerror="this.src='https://placehold.co/500x500?text=Leather+Wallet'">
+                <img src="<?= BASE_URL ?>/uploads/products/<?= e($product['thumbnail']) ?>" class="img-fluid rounded border w-100" onerror="this.src='https://placehold.co/500x500?text=Leather+Wallet'">
             </div>
             <div class="col-md-7">
-                <span class="badge bg-secondary mb-2"><?= htmlspecialchars($product['category_name']) ?></span>
-                <h3 class="fw-bold"><?= htmlspecialchars($product['name']) ?></h3>
+                <span class="badge bg-secondary mb-2"><?= e($product['category_name']) ?></span>
+                <h3 class="fw-bold"><?= e($product['name']) ?></h3>
                 <div class="my-3">
                     <?php if ($product['sale_price']): ?>
                         <span class="text-danger fw-bold fs-3"><?= number_format($product['sale_price']) ?> đ</span>
@@ -19,23 +19,23 @@
                 </div>
 
                 <ul class="list-unstyled text-muted mb-4">
-                    <li><strong>Chất liệu:</strong> <?= htmlspecialchars($product['material']) ?></li>
-                    <li><strong>Kích thước:</strong> <?= htmlspecialchars($product['dimensions']) ?></li>
+                    <li><strong>Chất liệu:</strong> <?= e($product['material']) ?></li>
+                    <li><strong>Kích thước:</strong> <?= e($product['dimensions']) ?></li>
                 </ul>
 
                 <form action="<?= BASE_URL ?>/cart/add" method="POST">
-                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
-                    <input type="hidden" name="product_id" value="<?= $product['id'] ?>">
+                    <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                    <input type="hidden" name="product_id" value="<?= e($product['id']) ?>">
 
                     <div class="mb-3">
                         <label class="form-label fw-bold">Chọn màu sắc <span class="text-danger">*</span></label>
                         <div class="d-flex flex-wrap gap-2">
                             <?php foreach ($variants as $idx => $v): ?>
                                 <div>
-                                    <input type="radio" class="btn-check" name="variant_id" id="var_<?= $v['id'] ?>" value="<?= $v['id'] ?>" <?= $idx === 0 ? 'checked' : '' ?> <?= $v['stock_quantity'] <= 0 ? 'disabled' : '' ?>>
-                                    <label class="btn btn-outline-dark btn-sm" for="var_<?= $v['id'] ?>">
-                                        <span class="d-inline-block rounded-circle me-1" style="width: 12px; height: 12px; background: <?= htmlspecialchars($v['color_code']) ?>;"></span>
-                                        <?= htmlspecialchars($v['color_name']) ?> (Còn <?= $v['stock_quantity'] ?>)
+                                    <input type="radio" class="btn-check" name="variant_id" id="var_<?= e($v['id']) ?>" value="<?= e($v['id']) ?>" <?= $idx === 0 ? 'checked' : '' ?> <?= $v['stock_quantity'] <= 0 ? 'disabled' : '' ?>>
+                                    <label class="btn btn-outline-dark btn-sm" for="var_<?= e($v['id']) ?>">
+                                        <span class="d-inline-block rounded-circle me-1" style="width: 12px; height: 12px; background: <?= e($v['color_code']) ?>;"></span>
+                                        <?= e($v['color_name']) ?> (Còn <?= e($v['stock_quantity']) ?>)
                                     </label>
                                 </div>
                             <?php endforeach; ?>
@@ -61,7 +61,7 @@
 
                 <hr>
                 <h6>Mô tả sản phẩm</h6>
-                <p class="text-muted"><?= nl2br(htmlspecialchars($product['description'])) ?></p>
+                <p class="text-muted"><?= nl2br(e($product['description'])) ?></p>
             </div>
         </div>
     </div>
@@ -70,7 +70,7 @@
         <h5 class="fw-bold mb-3">Đánh giá từ khách hàng (<?= count($reviews) ?>)</h5>
         <?php if (isset($_SESSION['user'])): ?>
             <form method="POST" class="mb-4 bg-light p-3 rounded">
-                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+                <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
                 <div class="row g-2 mb-2">
                     <div class="col-md-3">
                         <select name="rating" class="form-select form-select-sm">
@@ -94,11 +94,11 @@
         <?php foreach ($reviews as $r): ?>
             <div class="border-bottom py-2">
                 <div class="d-flex justify-content-between">
-                    <strong><?= htmlspecialchars($r['fullname']) ?></strong>
-                    <span class="text-warning"><?= str_repeat('★', $r['rating']) ?></span>
+                    <strong><?= e($r['fullname']) ?></strong>
+                    <span class="text-warning"><?= e(str_repeat('★', (int)$r['rating'])) ?></span>
                 </div>
-                <p class="mb-1 small"><?= htmlspecialchars($r['comment']) ?></p>
-                <small class="text-muted"><?= date('d/m/Y H:i', strtotime($r['created_at'])) ?></small>
+                <p class="mb-1 small"><?= e($r['comment']) ?></p>
+                <small class="text-muted"><?= e(date('d/m/Y H:i', strtotime($r['created_at']))) ?></small>
             </div>
         <?php endforeach; ?>
     </div>

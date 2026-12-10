@@ -5,21 +5,21 @@
         <div class="card-body p-4">
             <h4 class="fw-bold text-center mb-4">Đăng ký thành viên</h4>
             <?php if (!empty($error)): ?>
-                <div class="alert alert-danger small"><?= $error ?></div>
+                <div class="alert alert-danger small"><?= e($error) ?></div>
             <?php endif; ?>
             <form method="POST">
-                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+                <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
                 <div class="mb-3">
                     <label class="form-label">Họ và tên</label>
-                    <input type="text" name="fullname" class="form-control" required value="<?= htmlspecialchars($oldInput['fullname'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                    <input type="text" name="fullname" class="form-control" required value="<?= e($oldInput['fullname'] ?? '') ?>">
                 </div>
                 <div class="mb-3">
                     <label class="form-label">Email</label>
-                    <input type="email" name="email" class="form-control" required value="<?= htmlspecialchars($oldInput['email'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                    <input type="email" name="email" class="form-control" required value="<?= e($oldInput['email'] ?? '') ?>">
                 </div>
                 <div class="mb-3">
                     <label class="form-label">Số điện thoại</label>
-                    <input type="text" name="phone" class="form-control" required value="<?= htmlspecialchars($oldInput['phone'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                    <input type="text" name="phone" class="form-control" required value="<?= e($oldInput['phone'] ?? '') ?>">
                 </div>
                 <div class="mb-3">
                     <label class="form-label">Mật khẩu</label>
