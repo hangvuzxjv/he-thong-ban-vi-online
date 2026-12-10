@@ -1,7 +1,7 @@
 <?php require_once APP_ROOT . '/views/client/layouts/header.php'; ?>
 
 <div class="container py-4">
-    <h4 class="fw-bold mb-4"><?= $title ?></h4>
+    <h4 class="fw-bold mb-4"><?= e($title) ?></h4>
     <?php if (empty($orders)): ?>
         <div class="alert alert-info">Bạn chưa có đơn hàng nào. <a href="<?= BASE_URL ?>/product">Mua sắm ngay</a></div>
     <?php else: ?>
@@ -18,16 +18,16 @@
         ?>
         <div class="card border-0 shadow-sm mb-3">
             <div class="card-header bg-white d-flex justify-content-between align-items-center">
-                <span><strong>Đơn hàng #<?= $o['id'] ?></strong> - Ngày đặt: <?= date('d/m/Y H:i', strtotime($o['created_at'])) ?></span>
-                <span class="badge <?= $st[1] ?>"><?= $st[0] ?></span>
+                <span><strong>Đơn hàng #<?= e($o['id']) ?></strong> - Ngày đặt: <?= e(date('d/m/Y H:i', strtotime($o['created_at']))) ?></span>
+                <span class="badge <?= e($st[1]) ?>"><?= e($st[0]) ?></span>
             </div>
             <div class="card-body">
                 <?php foreach ($o['items'] as $item): ?>
                     <div class="d-flex justify-content-between border-bottom py-2 small">
                         <div>
-                            <strong><?= htmlspecialchars($item['product_name']) ?></strong> (Màu: <?= htmlspecialchars($item['color_name']) ?>) x <?= $item['quantity'] ?>
+                            <strong><?= e($item['product_name']) ?></strong> (Màu: <?= e($item['color_name']) ?>) x <?= e($item['quantity']) ?>
                             <?php if (!empty($item['custom_note'])): ?>
-                                <div class="text-primary">Ghi chú khắc tên: <?= htmlspecialchars($item['custom_note']) ?></div>
+                                <div class="text-primary">Ghi chú khắc tên: <?= e($item['custom_note']) ?></div>
                             <?php endif; ?>
                         </div>
                         <span class="fw-bold"><?= number_format($item['price'] * $item['quantity']) ?> đ</span>

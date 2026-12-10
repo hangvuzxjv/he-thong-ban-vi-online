@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= $title ?? 'Shop Ví Da Thủ Công' ?></title>
+    <title><?= e($title ?? 'Shop Ví Da Thủ Công') ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <style>
@@ -29,7 +29,7 @@
             </ul>
 
             <form class="d-flex me-3" action="<?= BASE_URL ?>/product" method="GET">
-                <input class="form-control form-control-sm me-2" type="search" name="q" placeholder="Tìm mẫu ví, chất liệu..." value="<?= htmlspecialchars(is_string($_GET['q'] ?? null) ? $_GET['q'] : '', ENT_QUOTES, 'UTF-8') ?>">
+                <input class="form-control form-control-sm me-2" type="search" name="q" placeholder="Tìm mẫu ví, chất liệu..." value="<?= e(is_string($_GET['q'] ?? null) ? $_GET['q'] : '') ?>">
                 <button class="btn btn-outline-warning btn-sm" type="submit"><i class="bi bi-search"></i></button>
             </form>
 
@@ -38,13 +38,13 @@
                 <li class="nav-item me-3">
                     <a class="nav-link position-relative" href="<?= BASE_URL ?>/cart">
                         <i class="bi bi-bag fs-5"></i> Giỏ hàng
-                        <span class="badge rounded-pill bg-danger"><?= $cartCount ?></span>
+                        <span class="badge rounded-pill bg-danger"><?= e($cartCount) ?></span>
                     </a>
                 </li>
                 <?php if (isset($_SESSION['user'])): ?>
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle text-warning" href="#" data-bs-toggle="dropdown">
-                            <i class="bi bi-person-circle me-1"></i><?= htmlspecialchars($_SESSION['user']['name'], ENT_QUOTES, 'UTF-8') ?>
+                            <i class="bi bi-person-circle me-1"></i><?= e($_SESSION['user']['name'] ?? '') ?>
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end">
                             <?php if ($_SESSION['user']['role'] === 'admin'): ?>
@@ -54,7 +54,7 @@
                             <li><a class="dropdown-item" href="<?= BASE_URL ?>/account/orders">Đơn hàng của tôi</a></li>
                             <li>
                                 <form method="POST" action="<?= BASE_URL ?>/logout">
-                                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+                                    <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
                                     <button type="submit" class="dropdown-item">Đăng xuất</button>
                                 </form>
                             </li>

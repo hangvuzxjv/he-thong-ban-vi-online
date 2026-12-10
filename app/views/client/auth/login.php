@@ -5,10 +5,10 @@
         <div class="card-body p-4">
             <h4 class="fw-bold text-center mb-4">Đăng nhập</h4>
             <?php if (!empty($error)): ?>
-                <div class="alert alert-danger small"><?= $error ?></div>
+                <div class="alert alert-danger small"><?= e($error) ?></div>
             <?php endif; ?>
             <form method="POST">
-                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+                <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
                 <div class="mb-3">
                     <label class="form-label">Email</label>
                     <input type="email" name="email" class="form-control" required>
