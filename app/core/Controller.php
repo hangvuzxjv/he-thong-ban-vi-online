@@ -65,4 +65,14 @@ class Controller {
             exit('Phương thức không được hỗ trợ.');
         }
     }
+
+    protected function queryString($key) {
+        $value = $_GET[$key] ?? '';
+        return is_string($value) ? trim($value) : '';
+    }
+
+    protected function currentPage() {
+        $page = filter_var($this->queryString('page'), FILTER_VALIDATE_INT);
+        return $page !== false && $page > 0 ? $page : 1;
+    }
 }

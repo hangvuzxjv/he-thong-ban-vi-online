@@ -18,10 +18,17 @@ class CouponController extends Controller {
             $this->redirect('admin/coupon');
         }
 
-        $coupons = $this->couponModel->getAll();
+        $status = $this->queryString('status');
+        $filters = [
+            'search' => $this->queryString('search'),
+            'status' => in_array($status, ['active', 'disabled', 'expired'], true) ? $status : ''
+        ];
+        $result = $this->couponModel->getAll($filters, $this->currentPage(), 15);
         $this->view('admin/coupons/index', [
             'title' => 'Quản lý mã giảm giá',
-            'coupons' => $coupons
+            'coupons' => $result['items'],
+            'pagination' => $result['pagination'],
+            'filters' => $filters
         ]);
     }
 

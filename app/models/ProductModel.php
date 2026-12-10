@@ -1,12 +1,46 @@
 <?php
 class ProductModel extends Database {
-    public function getAllAdmin() {
-        $sql = "SELECT p.*, c.name AS category_name, 
-                (SELECT SUM(stock_quantity) FROM product_variants WHERE product_id = p.id) AS total_stock
-                FROM products p
-                JOIN categories c ON p.category_id = c.id
-                ORDER BY p.id DESC";
-        return $this->queryAll($sql);
+    public function getAllAdmin($filters = [], $page = 1, $perPage = 15) {
+        $where = ['1 = 1'];
+        $params = [];
+
+        $search = trim((string)($filters['search'] ?? ''));
+        if ($search !== '') {
+            $where[] = 'p.name LIKE ?';
+            $params[] = '%' . $search . '%';
+        }
+
+        $categoryId = filter_var($filters['category_id'] ?? '', FILTER_VALIDATE_INT);
+        if ($categoryId !== false && $categoryId > 0) {
+            $where[] = 'p.category_id = ?';
+            $params[] = $categoryId;
+        }
+
+        $status = $filters['status'] ?? '';
+        if (in_array($status, ['0', '1'], true)) {
+            $where[] = 'p.status = ?';
+            $params[] = (int)$status;
+        }
+
+        if (($filters['out_of_stock'] ?? '') === '1') {
+            $where[] = 'COALESCE(inventory.total_stock, 0) <= 0';
+        }
+
+        $from = " FROM products p
+                  JOIN categories c ON c.id = p.category_id
+                  LEFT JOIN (
+                      SELECT product_id, SUM(stock_quantity) AS total_stock
+                      FROM product_variants
+                      GROUP BY product_id
+                  ) inventory ON inventory.product_id = p.id
+                  WHERE " . implode(' AND ', $where);
+        return $this->paginate(
+            'SELECT p.*, c.name AS category_name, COALESCE(inventory.total_stock, 0) AS total_stock' . $from . ' ORDER BY p.id DESC',
+            'SELECT COUNT(*) AS total' . $from,
+            $params,
+            $page,
+            $perPage
+        );
     }
 
     public function getById($id) {
