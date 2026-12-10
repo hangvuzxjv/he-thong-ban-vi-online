@@ -8,7 +8,7 @@ class ClientProductModel extends Database {
         $sql = "SELECT p.*, c.name AS category_name 
                 FROM products p 
                 JOIN categories c ON p.category_id = c.id 
-                WHERE c.status = 1 
+                WHERE p.status = 1 AND c.status = 1
                 ORDER BY p.id DESC LIMIT " . (int)$limit;
         return $this->queryAll($sql);
     }
@@ -17,7 +17,7 @@ class ClientProductModel extends Database {
         $sql = "SELECT p.*, c.name AS category_name 
                 FROM products p 
                 JOIN categories c ON p.category_id = c.id 
-                WHERE c.status = 1";
+                WHERE p.status = 1 AND c.status = 1";
         $params = [];
 
         if (!empty($keyword)) {
@@ -50,7 +50,7 @@ class ClientProductModel extends Database {
         $sql = "SELECT p.*, c.name AS category_name 
                 FROM products p 
                 JOIN categories c ON p.category_id = c.id 
-                WHERE p.id = ?";
+                WHERE p.id = ? AND p.status = 1 AND c.status = 1";
         return $this->queryOne($sql, [$id]);
     }
 

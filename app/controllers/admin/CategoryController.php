@@ -8,9 +8,12 @@ class CategoryController extends Controller {
 
     public function index() {
         $categories = $this->categoryModel->getAll();
+        $notice = $_SESSION['category_notice'] ?? '';
+        unset($_SESSION['category_notice']);
         $this->view('admin/categories/index', [
             'title' => 'Quản lý danh mục ví',
-            'categories' => $categories
+            'categories' => $categories,
+            'notice' => $notice
         ]);
     }
 
@@ -53,7 +56,13 @@ class CategoryController extends Controller {
     }
 
     public function delete($id) {
-        $this->categoryModel->delete($id);
+        $this->requirePost();
+        if ($this->categoryModel->hasProducts($id)) {
+            $_SESSION['category_notice'] = 'Không thể xóa danh mục vì vẫn còn sản phẩm thuộc danh mục này.';
+        } else {
+            $this->categoryModel->delete($id);
+            $_SESSION['category_notice'] = 'Đã xóa danh mục.';
+        }
         $this->redirect('admin/category');
     }
 

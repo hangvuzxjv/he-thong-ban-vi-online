@@ -10,6 +10,7 @@ class Controller {
     }
 
     public function view($view, $data = []) {
+        $data['csrfToken'] = $this->csrfToken();
         extract($data);
         $viewPath = APP_ROOT . '/views/' . $view . '.php';
         if (file_exists($viewPath)) {
@@ -34,6 +35,28 @@ class Controller {
         $this->requireLogin();
         if ($_SESSION['user']['role'] !== 'admin') {
             $this->redirect('');
+        }
+    }
+
+    public function csrfToken() {
+        if (empty($_SESSION['csrf_token'])) {
+            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+        }
+        return $_SESSION['csrf_token'];
+    }
+
+    public function verifyCsrfToken() {
+        $token = $_POST['csrf_token'] ?? '';
+        if (!is_string($token) || empty($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $token)) {
+            http_response_code(403);
+            exit('CSRF token không hợp lệ.');
+        }
+    }
+
+    public function requirePost() {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(405);
+            exit('Phương thức không được hỗ trợ.');
         }
     }
 }
