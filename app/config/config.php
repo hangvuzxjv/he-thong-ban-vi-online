@@ -1,6 +1,6 @@
 ﻿<?php
 if (!defined('BASE_URL')) {
-    define('BASE_URL', 'http://localhost/shop-ban-vi');
+    define('BASE_URL', 'http://localhost/he-thong-ban-vi-online');
 }
 if (!defined('APP_ROOT')) {
     define('APP_ROOT', dirname(__DIR__));
