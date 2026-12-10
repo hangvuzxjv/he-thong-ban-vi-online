@@ -5,7 +5,7 @@
         <div class="card-body p-4">
             <h4 class="fw-bold mb-4"><?= e($title) ?></h4>
             <?php if (!empty($success)): ?>
-                <div class="alert alert-success"><?= e($success) ?></div>
+                <?php $flashMessage = $success; $flashType = 'success'; require APP_ROOT . '/views/client/partials/flash_toast.php'; ?>
             <?php endif; ?>
             <?php if (!empty($error)): ?>
                 <div class="alert alert-danger"><?= e($error) ?></div>
