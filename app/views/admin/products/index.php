@@ -11,6 +11,44 @@
     <div class="alert alert-info"><?= htmlspecialchars($notice, ENT_QUOTES, 'UTF-8') ?></div>
 <?php endif; ?>
 
+<div class="card shadow-sm mb-3">
+    <div class="card-body">
+        <form method="GET" action="<?= BASE_URL ?>/admin/product" class="row g-2 align-items-end">
+            <div class="col-lg-4 col-md-6">
+                <label for="product-search" class="form-label">Tìm theo tên</label>
+                <input id="product-search" type="search" name="search" class="form-control" value="<?= e($filters['search']) ?>" placeholder="Tên sản phẩm">
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <label for="product-category" class="form-label">Danh mục</label>
+                <select id="product-category" name="category_id" class="form-select">
+                    <option value="">Tất cả danh mục</option>
+                    <?php foreach ($categories as $category): ?>
+                        <option value="<?= e($category['id']) ?>" <?= $filters['category_id'] === (string)$category['id'] ? 'selected' : '' ?>>
+                            <?= e($category['name']) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <div class="col-lg-2 col-md-6">
+                <label for="product-status" class="form-label">Trạng thái</label>
+                <select id="product-status" name="status" class="form-select">
+                    <option value="">Tất cả</option>
+                    <option value="1" <?= $filters['status'] === '1' ? 'selected' : '' ?>>Đang bán</option>
+                    <option value="0" <?= $filters['status'] === '0' ? 'selected' : '' ?>>Đã ẩn</option>
+                </select>
+            </div>
+            <div class="col-lg-3 col-md-6 d-flex flex-wrap gap-2 align-items-center">
+                <div class="form-check">
+                    <input type="checkbox" class="form-check-input" id="out-of-stock" name="out_of_stock" value="1" <?= $filters['out_of_stock'] === '1' ? 'checked' : '' ?>>
+                    <label class="form-check-label" for="out-of-stock">Hết hàng</label>
+                </div>
+                <button type="submit" class="btn btn-primary">Lọc</button>
+                <a href="<?= BASE_URL ?>/admin/product" class="btn btn-outline-secondary">Xóa lọc</a>
+            </div>
+        </form>
+    </div>
+</div>
+
 <div class="card shadow-sm">
     <div class="card-body">
         <table class="table table-bordered table-hover align-middle mb-0">
@@ -27,6 +65,9 @@
                 </tr>
             </thead>
             <tbody>
+                <?php if (empty($products)): ?>
+                    <tr><td colspan="8" class="text-center text-muted py-4">Không có sản phẩm phù hợp.</td></tr>
+                <?php else: ?>
                 <?php foreach ($products as $p): ?>
                 <tr>
                     <td><?= $p['id'] ?></td>
@@ -66,8 +107,10 @@
                     </td>
                 </tr>
                 <?php endforeach; ?>
+                <?php endif; ?>
             </tbody>
         </table>
+        <?php require APP_ROOT . '/views/admin/partials/pagination.php'; ?>
     </div>
 </div>
 

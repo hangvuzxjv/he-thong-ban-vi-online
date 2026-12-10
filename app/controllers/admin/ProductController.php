@@ -9,12 +9,26 @@ class ProductController extends Controller {
     }
 
     public function index() {
-        $products = $this->productModel->getAllAdmin();
+        $categoryId = filter_var($this->queryString('category_id'), FILTER_VALIDATE_INT);
+        $filters = [
+            'search' => $this->queryString('search'),
+            'category_id' => $categoryId !== false && $categoryId > 0 ? (string)$categoryId : '',
+            'status' => $this->queryString('status'),
+            'out_of_stock' => $this->queryString('out_of_stock') === '1' ? '1' : ''
+        ];
+        if (!in_array($filters['status'], ['', '0', '1'], true)) {
+            $filters['status'] = '';
+        }
+
+        $result = $this->productModel->getAllAdmin($filters, $this->currentPage(), 15);
         $notice = $_SESSION['product_notice'] ?? '';
         unset($_SESSION['product_notice']);
         $this->view('admin/products/index', [
             'title' => 'Quản lý sản phẩm ví',
-            'products' => $products,
+            'products' => $result['items'],
+            'pagination' => $result['pagination'],
+            'filters' => $filters,
+            'categories' => $this->categoryModel->getAll(),
             'notice' => $notice
         ]);
     }
