@@ -30,10 +30,72 @@ class OrderModel extends Database {
                 return false;
             }
 
+            if (in_array($newStatus, ['shipping', 'completed'], true)
+                && $order['payment_method'] === 'BANKING'
+                && $order['payment_status'] !== 'paid') {
+                throw new DomainException(
+                    'Không thể chuyển đơn chuyển khoản sang đang giao hoặc đã giao khi chưa xác nhận thanh toán.'
+                );
+            }
+
             if ($newStatus === 'cancelled') {
                 $this->cancelLockedOrder($orderId, $order);
+            } elseif ($newStatus === 'completed' && $order['payment_method'] === 'COD'
+                && $order['payment_status'] === 'unpaid') {
+                $this->execute(
+                    "UPDATE orders
+                     SET status = ?, payment_status = 'paid', paid_at = COALESCE(paid_at, NOW())
+                     WHERE id = ?",
+                    [$newStatus, $orderId]
+                );
             } else {
                 $this->execute("UPDATE orders SET status = ? WHERE id = ?", [$newStatus, $orderId]);
+            }
+
+            $this->conn->commit();
+            return true;
+        } catch (Throwable $e) {
+            if ($this->conn->inTransaction()) {
+                $this->conn->rollBack();
+            }
+            throw $e;
+        }
+    }
+
+    public function updatePaymentStatus($orderId, $action, $note = '') {
+        if (!in_array($action, ['confirm_payment', 'refund_payment'], true)) {
+            throw new DomainException('Thao tác thanh toán không hợp lệ.');
+        }
+
+        $this->conn->beginTransaction();
+        try {
+            $order = $this->queryOne("SELECT * FROM orders WHERE id = ? FOR UPDATE", [$orderId]);
+            if (!$order) {
+                throw new DomainException('Không tìm thấy đơn hàng.');
+            }
+
+            if ($action === 'confirm_payment') {
+                if ($order['payment_status'] !== 'unpaid') {
+                    throw new DomainException('Chỉ có thể xác nhận thanh toán cho đơn chưa thanh toán.');
+                }
+                $this->execute(
+                    "UPDATE orders
+                     SET payment_status = 'paid', paid_at = NOW(),
+                         payment_note = CASE WHEN ? = '' THEN payment_note ELSE ? END
+                     WHERE id = ?",
+                    [$note, $note, $orderId]
+                );
+            } else {
+                if ($order['payment_status'] !== 'paid') {
+                    throw new DomainException('Chỉ có thể hoàn tiền cho đơn đã thanh toán.');
+                }
+                $this->execute(
+                    "UPDATE orders
+                     SET payment_status = 'refunded',
+                         payment_note = CASE WHEN ? = '' THEN payment_note ELSE ? END
+                     WHERE id = ?",
+                    [$note, $note, $orderId]
+                );
             }
 
             $this->conn->commit();
@@ -89,7 +151,7 @@ class OrderModel extends Database {
     }
 
     public function getStats() {
-        $revenue = $this->queryOne("SELECT COALESCE(SUM(total_money), 0) AS total FROM orders WHERE status = 'completed'");
+        $revenue = $this->queryOne("SELECT COALESCE(SUM(total_money), 0) AS total FROM orders WHERE payment_status = 'paid'");
         $pendingOrders = $this->queryOne("SELECT COUNT(*) AS total FROM orders WHERE status = 'pending'");
         $totalProducts = $this->queryOne("SELECT COUNT(*) AS total FROM products");
         $totalUsers = $this->queryOne("SELECT COUNT(*) AS total FROM users WHERE role = 'customer'");
