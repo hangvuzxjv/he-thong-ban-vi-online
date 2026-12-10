@@ -17,6 +17,9 @@
                     <label class="form-label">Mật khẩu</label>
                     <input type="password" name="password" class="form-control" required>
                 </div>
+                <div class="text-end mb-3">
+                    <a href="<?= BASE_URL ?>/auth/forgot" class="small">Quên mật khẩu?</a>
+                </div>
                 <button type="submit" class="btn btn-dark w-100 fw-bold">Đăng nhập</button>
             </form>
             <div class="text-center mt-3 small">

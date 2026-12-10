@@ -30,18 +30,8 @@ class OrderModel extends Database {
                 return false;
             }
 
-            if ($newStatus === 'cancelled' && $order['status'] !== 'cancelled' && (int)$order['stock_restocked'] === 0) {
-                $details = $this->getOrderDetails($orderId);
-                foreach ($details as $item) {
-                    $this->execute(
-                        "UPDATE product_variants SET stock_quantity = stock_quantity + ? WHERE id = ?",
-                        [$item['quantity'], $item['variant_id']]
-                    );
-                }
-                $this->execute(
-                    "UPDATE orders SET status = ?, stock_restocked = 1 WHERE id = ?",
-                    [$newStatus, $orderId]
-                );
+            if ($newStatus === 'cancelled') {
+                $this->cancelLockedOrder($orderId, $order);
             } else {
                 $this->execute("UPDATE orders SET status = ? WHERE id = ?", [$newStatus, $orderId]);
             }
@@ -54,6 +44,48 @@ class OrderModel extends Database {
             }
             throw $e;
         }
+    }
+
+    public function cancelPendingOrderForUser($orderId, $userId) {
+        $this->conn->beginTransaction();
+        try {
+            $order = $this->queryOne(
+                "SELECT * FROM orders WHERE id = ? AND user_id = ? FOR UPDATE",
+                [$orderId, $userId]
+            );
+            if (!$order || $order['status'] !== 'pending') {
+                $this->conn->rollBack();
+                return false;
+            }
+
+            $this->cancelLockedOrder($orderId, $order);
+            $this->conn->commit();
+            return true;
+        } catch (Throwable $e) {
+            if ($this->conn->inTransaction()) {
+                $this->conn->rollBack();
+            }
+            throw $e;
+        }
+    }
+
+    private function cancelLockedOrder($orderId, $order) {
+        if ($order['status'] !== 'cancelled' && (int)$order['stock_restocked'] === 0) {
+            $details = $this->getOrderDetails($orderId);
+            foreach ($details as $item) {
+                $this->execute(
+                    "UPDATE product_variants SET stock_quantity = stock_quantity + ? WHERE id = ?",
+                    [$item['quantity'], $item['variant_id']]
+                );
+            }
+            $this->execute(
+                "UPDATE orders SET status = 'cancelled', stock_restocked = 1 WHERE id = ?",
+                [$orderId]
+            );
+            return;
+        }
+
+        $this->execute("UPDATE orders SET status = 'cancelled' WHERE id = ?", [$orderId]);
     }
 
     public function getStats() {
