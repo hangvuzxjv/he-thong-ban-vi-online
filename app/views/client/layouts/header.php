@@ -29,7 +29,7 @@
             </ul>
 
             <form class="d-flex me-3" action="<?= BASE_URL ?>/product" method="GET">
-                <input class="form-control form-control-sm me-2" type="search" name="q" placeholder="Tìm mẫu ví, chất liệu..." value="<?= htmlspecialchars($_GET['q'] ?? '') ?>">
+                <input class="form-control form-control-sm me-2" type="search" name="q" placeholder="Tìm mẫu ví, chất liệu..." value="<?= htmlspecialchars(is_string($_GET['q'] ?? null) ? $_GET['q'] : '', ENT_QUOTES, 'UTF-8') ?>">
                 <button class="btn btn-outline-warning btn-sm" type="submit"><i class="bi bi-search"></i></button>
             </form>
 

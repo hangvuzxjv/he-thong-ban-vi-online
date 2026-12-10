@@ -23,11 +23,28 @@
                             </select>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label fw-bold small">Sắp xếp giá</label>
+                            <label class="form-label fw-bold small">Giá từ (VNĐ)</label>
+                            <input type="number" name="min_price" class="form-control form-control-sm" min="0" value="<?= htmlspecialchars((string)($minPrice ?? ''), ENT_QUOTES, 'UTF-8') ?>">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small">Đến giá (VNĐ)</label>
+                            <input type="number" name="max_price" class="form-control form-control-sm" min="0" value="<?= htmlspecialchars((string)($maxPrice ?? ''), ENT_QUOTES, 'UTF-8') ?>">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small">Tình trạng hàng</label>
+                            <select name="stock" class="form-select form-select-sm">
+                                <option value="all" <?= $availability === 'all' ? 'selected' : '' ?>>Tất cả</option>
+                                <option value="in_stock" <?= $availability === 'in_stock' ? 'selected' : '' ?>>Còn hàng</option>
+                                <option value="out_of_stock" <?= $availability === 'out_of_stock' ? 'selected' : '' ?>>Hết hàng</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small">Sắp xếp</label>
                             <select name="sort" class="form-select form-select-sm">
                                 <option value="newest" <?= $sort === 'newest' ? 'selected' : '' ?>>Mới nhất</option>
                                 <option value="price_asc" <?= $sort === 'price_asc' ? 'selected' : '' ?>>Giá tăng dần</option>
                                 <option value="price_desc" <?= $sort === 'price_desc' ? 'selected' : '' ?>>Giá giảm dần</option>
+                                <option value="name_asc" <?= $sort === 'name_asc' ? 'selected' : '' ?>>Tên A-Z</option>
                             </select>
                         </div>
                         <button type="submit" class="btn btn-warning btn-sm w-100 fw-bold">Áp dụng lọc</button>
@@ -37,9 +54,9 @@
         </div>
 
         <div class="col-md-9">
-            <h4 class="fw-bold mb-3"><?= $title ?> (<?= count($products) ?> sản phẩm)</h4>
+            <h4 class="fw-bold mb-3"><?= $title ?> (<?= number_format($totalResults) ?> sản phẩm)</h4>
             <?php if (empty($products)): ?>
-                <div class="alert alert-warning">Không tìm thấy mẫu ví nào phù hợp với điều kiện lọc.</div>
+                <div class="alert alert-warning">Chưa tìm thấy sản phẩm phù hợp. Hãy thử thay đổi từ khóa hoặc bộ lọc nhé.</div>
             <?php else: ?>
                 <div class="row g-3">
                     <?php foreach ($products as $p): ?>
@@ -70,6 +87,34 @@
                     </div>
                     <?php endforeach; ?>
                 </div>
+
+                <?php if ($totalPages > 1): ?>
+                    <?php
+                    $paginationParams = [
+                        'q' => $keyword,
+                        'cat' => $categoryId,
+                        'min_price' => $minPrice,
+                        'max_price' => $maxPrice,
+                        'stock' => $availability,
+                        'sort' => $sort
+                    ];
+                    ?>
+                    <nav class="mt-4" aria-label="Phân trang sản phẩm">
+                        <ul class="pagination justify-content-center">
+                            <li class="page-item <?= $currentPage <= 1 ? 'disabled' : '' ?>">
+                                <a class="page-link" href="<?= BASE_URL ?>/product?<?= htmlspecialchars(http_build_query($paginationParams + ['page' => max(1, $currentPage - 1)]), ENT_QUOTES, 'UTF-8') ?>">Trước</a>
+                            </li>
+                            <?php for ($pageNumber = 1; $pageNumber <= $totalPages; $pageNumber++): ?>
+                                <li class="page-item <?= $pageNumber === $currentPage ? 'active' : '' ?>">
+                                    <a class="page-link" href="<?= BASE_URL ?>/product?<?= htmlspecialchars(http_build_query($paginationParams + ['page' => $pageNumber]), ENT_QUOTES, 'UTF-8') ?>"><?= $pageNumber ?></a>
+                                </li>
+                            <?php endfor; ?>
+                            <li class="page-item <?= $currentPage >= $totalPages ? 'disabled' : '' ?>">
+                                <a class="page-link" href="<?= BASE_URL ?>/product?<?= htmlspecialchars(http_build_query($paginationParams + ['page' => min($totalPages, $currentPage + 1)]), ENT_QUOTES, 'UTF-8') ?>">Sau</a>
+                            </li>
+                        </ul>
+                    </nav>
+                <?php endif; ?>
             <?php endif; ?>
         </div>
     </div>
