@@ -38,7 +38,7 @@ class OrderModel extends Database {
         $revenue = $this->queryOne("SELECT COALESCE(SUM(total_money), 0) AS total FROM orders WHERE status = 'completed'");
         $pendingOrders = $this->queryOne("SELECT COUNT(*) AS total FROM orders WHERE status = 'pending'");
         $totalProducts = $this->queryOne("SELECT COUNT(*) AS total FROM products");
-        $totalUsers = $this->queryOne("SELECT COUNT(*) AS total FROM users WHERE role = 'client'");
+        $totalUsers = $this->queryOne("SELECT COUNT(*) AS total FROM users WHERE role = 'customer'");
 
         $lowStock = $this->queryAll("
             SELECT p.name, pv.color_name, pv.stock_quantity 

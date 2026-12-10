@@ -24,9 +24,16 @@ class Controller {
         exit();
     }
 
+    public function requireLogin() {
+        if (!isset($_SESSION['user'])) {
+            $this->redirect('login');
+        }
+    }
+
     public function requireAdmin() {
-        if (!isset($_SESSION['user']) || $_SESSION['user']['role'] !== 'admin') {
-            $this->redirect('auth/login');
+        $this->requireLogin();
+        if ($_SESSION['user']['role'] !== 'admin') {
+            $this->redirect('');
         }
     }
 }

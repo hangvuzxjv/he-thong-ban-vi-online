@@ -10,19 +10,23 @@
             <form method="POST">
                 <div class="mb-3">
                     <label class="form-label">Họ và tên</label>
-                    <input type="text" name="fullname" class="form-control" required>
+                    <input type="text" name="fullname" class="form-control" required value="<?= htmlspecialchars($oldInput['fullname'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
                 </div>
                 <div class="mb-3">
                     <label class="form-label">Email</label>
-                    <input type="email" name="email" class="form-control" required>
+                    <input type="email" name="email" class="form-control" required value="<?= htmlspecialchars($oldInput['email'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
                 </div>
                 <div class="mb-3">
                     <label class="form-label">Số điện thoại</label>
-                    <input type="text" name="phone" class="form-control" required>
+                    <input type="text" name="phone" class="form-control" required value="<?= htmlspecialchars($oldInput['phone'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
                 </div>
                 <div class="mb-3">
                     <label class="form-label">Mật khẩu</label>
                     <input type="password" name="password" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Nhập lại mật khẩu</label>
+                    <input type="password" name="confirm_password" class="form-control" required>
                 </div>
                 <button type="submit" class="btn btn-warning w-100 fw-bold">Tạo tài khoản</button>
             </form>
