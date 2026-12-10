@@ -7,11 +7,32 @@ class OrderController extends Controller {
     }
 
     public function index() {
-        $orders = $this->orderModel->getAll();
+        $filters = [
+            'search' => $this->queryString('search'),
+            'status' => $this->queryString('status'),
+            'payment_status' => $this->queryString('payment_status'),
+            'date_from' => $this->validDate($this->queryString('date_from')),
+            'date_to' => $this->validDate($this->queryString('date_to'))
+        ];
+        if (!in_array($filters['status'], ['pending', 'confirmed', 'shipping', 'completed', 'cancelled'], true)) {
+            $filters['status'] = '';
+        }
+        if (!in_array($filters['payment_status'], ['unpaid', 'paid', 'refunded'], true)) {
+            $filters['payment_status'] = '';
+        }
+
+        $result = $this->orderModel->getAll($filters, $this->currentPage(), 15);
         $this->view('admin/orders/index', [
             'title' => 'Quản lý đơn hàng',
-            'orders' => $orders
+            'orders' => $result['items'],
+            'pagination' => $result['pagination'],
+            'filters' => $filters
         ]);
+    }
+
+    private function validDate($value) {
+        $date = DateTime::createFromFormat('!Y-m-d', $value);
+        return $date && $date->format('Y-m-d') === $value ? $value : '';
     }
 
     public function detail($id) {
