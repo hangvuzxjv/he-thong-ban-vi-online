@@ -1,9 +1,9 @@
 <?php require_once APP_ROOT . '/views/client/layouts/header.php'; ?>
 
 <div class="container py-4">
-    <h4 class="fw-bold mb-4"><?= $title ?></h4>
+    <h4 class="fw-bold mb-4"><?= e($title) ?></h4>
     <?php if (!empty($cartError)): ?>
-        <div class="alert alert-danger"><?= htmlspecialchars($cartError, ENT_QUOTES, 'UTF-8') ?></div>
+        <div class="alert alert-danger"><?= e($cartError) ?></div>
     <?php endif; ?>
     <?php if (empty($cart)): ?>
         <div class="alert alert-warning">Giỏ hàng trống. <a href="<?= BASE_URL ?>/product">Chọn mua ví ngay</a></div>
@@ -26,18 +26,19 @@
                                 <?php foreach ($cart as $item): ?>
                                 <tr>
                                     <td>
-                                        <div class="fw-bold"><?= htmlspecialchars($item['product_name']) ?></div>
-                                        <small class="text-muted">Màu: <?= htmlspecialchars($item['color_name']) ?></small>
+                                        <img src="<?= BASE_URL ?>/uploads/products/<?= e($item['thumbnail']) ?>" alt="<?= e($item['product_name']) ?>" class="rounded border me-2" style="width: 64px; height: 64px; object-fit: cover;" onerror="this.src='https://placehold.co/64x64?text=Wallet'">
+                                        <div class="fw-bold"><?= e($item['product_name']) ?></div>
+                                        <small class="text-muted">Màu: <?= e($item['color_name']) ?></small>
                                         <?php if (!empty($item['custom_note'])): ?>
-                                            <div class="small text-primary">Khắc tên: <?= htmlspecialchars($item['custom_note']) ?></div>
+                                            <div class="small text-primary">Khắc tên: <?= e($item['custom_note']) ?></div>
                                         <?php endif; ?>
                                     </td>
                                     <td><?= number_format($item['price']) ?> đ</td>
-                                    <td><?= $item['quantity'] ?></td>
+                                    <td><?= e($item['quantity']) ?></td>
                                     <td class="fw-bold"><?= number_format($item['price'] * $item['quantity']) ?> đ</td>
                                     <td>
-                                        <form method="POST" action="<?= BASE_URL ?>/cart/remove/<?= rawurlencode($item['key']) ?>" class="d-inline">
-                                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+                                        <form method="POST" action="<?= BASE_URL ?>/cart/remove/<?= e(rawurlencode($item['key'])) ?>" class="d-inline">
+                                            <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
                                             <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
                                         </form>
                                     </td>
@@ -53,14 +54,14 @@
                 <div class="card border-0 shadow-sm mb-3">
                     <div class="card-body">
                         <form method="POST">
-                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+                            <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
                             <label class="form-label fw-bold small">Mã giảm giá (VD: TANTHU30K, GIAM10PT)</label>
                             <div class="input-group">
                                 <input type="text" name="coupon_code" class="form-control text-uppercase" placeholder="Nhập mã...">
                                 <button type="submit" name="apply_coupon" class="btn btn-dark">Áp dụng</button>
                             </div>
                             <?php if (!empty($couponMsg)): ?>
-                                <div class="small text-info mt-1"><?= $couponMsg ?></div>
+                                <div class="small text-info mt-1"><?= e($couponMsg) ?></div>
                             <?php endif; ?>
                         </form>
                     </div>
