@@ -13,6 +13,8 @@ class CartController extends Controller {
         $discount = 0;
         $couponCode = '';
         $couponMsg = '';
+        $cartError = $_SESSION['cart_error'] ?? '';
+        unset($_SESSION['cart_error']);
         $subtotal = 0;
 
         foreach ($_SESSION['cart'] as $item) {
@@ -20,7 +22,7 @@ class CartController extends Controller {
         }
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['apply_coupon'])) {
-            $couponCode = trim($_POST['coupon_code']);
+            $couponCode = trim($_POST['coupon_code'] ?? '');
             $coupon = $this->orderModel->getValidCoupon($couponCode, $subtotal);
             if ($coupon) {
                 $_SESSION['applied_coupon'] = $coupon;
@@ -32,11 +34,16 @@ class CartController extends Controller {
         }
 
         if (isset($_SESSION['applied_coupon'])) {
-            $c = $_SESSION['applied_coupon'];
-            if ($subtotal >= $c['min_order']) {
-                $discount = $c['discount_type'] === 'percent' ? ($subtotal * $c['discount_value'] / 100) : $c['discount_value'];
+            $coupon = $this->orderModel->getValidCoupon($_SESSION['applied_coupon']['code'], $subtotal);
+            if ($coupon) {
+                $_SESSION['applied_coupon'] = $coupon;
+                $discount = $coupon['discount_type'] === 'percent'
+                    ? (int)round($subtotal * (float)$coupon['discount_value'] / 100)
+                    : (int)$coupon['discount_value'];
+                $discount = min($subtotal, max(0, $discount));
             } else {
                 unset($_SESSION['applied_coupon']);
+                $couponMsg = 'Mã giảm giá không còn hợp lệ hoặc chưa đạt đơn tối thiểu.';
             }
         }
 
@@ -48,7 +55,8 @@ class CartController extends Controller {
             'subtotal' => $subtotal,
             'discount' => $discount,
             'total' => $total,
-            'couponMsg' => $couponMsg
+            'couponMsg' => $couponMsg,
+            'cartError' => $cartError
         ]);
     }
 
@@ -59,7 +67,14 @@ class CartController extends Controller {
             $customNote = trim($_POST['custom_note'] ?? '');
 
             $variant = $this->orderModel->getVariantInfo($variantId);
-            if ($variant && $variant['stock_quantity'] > 0) {
+            $cartQuantity = 0;
+            foreach ($_SESSION['cart'] as $item) {
+                if ((int)$item['variant_id'] === $variantId) {
+                    $cartQuantity += (int)$item['quantity'];
+                }
+            }
+
+            if ($variant && $cartQuantity + $quantity <= (int)$variant['stock_quantity']) {
                 $finalPrice = $variant['sale_price'] ?: $variant['price'];
                 $key = $variantId . '_' . md5($customNote);
 
@@ -77,6 +92,8 @@ class CartController extends Controller {
                         'custom_note' => $customNote
                     ];
                 }
+            } else {
+                $_SESSION['cart_error'] = 'Số lượng yêu cầu vượt quá tồn kho hiện có.';
             }
         }
         $this->redirect('cart');
@@ -92,6 +109,7 @@ class CartController extends Controller {
             $this->redirect('cart');
         }
 
+        $error = '';
         $subtotal = 0;
         foreach ($_SESSION['cart'] as $item) {
             $subtotal += $item['price'] * $item['quantity'];
@@ -102,33 +120,45 @@ class CartController extends Controller {
         if (isset($_SESSION['applied_coupon'])) {
             $c = $_SESSION['applied_coupon'];
             $couponId = $c['id'];
-            $discount = $c['discount_type'] === 'percent' ? ($subtotal * $c['discount_value'] / 100) : $c['discount_value'];
+            $discount = $c['discount_type'] === 'percent'
+                ? (int)round($subtotal * (float)$c['discount_value'] / 100)
+                : (int)$c['discount_value'];
+            $discount = min($subtotal, max(0, $discount));
         }
         $total = max(0, $subtotal - $discount);
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $orderId = $this->orderModel->createOrder([
-                'user_id' => $_SESSION['user']['id'] ?? null,
-                'coupon_id' => $couponId,
-                'customer_name' => trim($_POST['customer_name']),
-                'phone' => trim($_POST['phone']),
-                'shipping_address' => trim($_POST['shipping_address']),
-                'total_money' => $total,
-                'payment_method' => $_POST['payment_method']
-            ], $_SESSION['cart']);
+            try {
+                $orderId = $this->orderModel->createOrder([
+                    'user_id' => $_SESSION['user']['id'] ?? null,
+                    'coupon_id' => $couponId,
+                    'customer_name' => trim($_POST['customer_name']),
+                    'phone' => trim($_POST['phone']),
+                    'shipping_address' => trim($_POST['shipping_address']),
+                    'payment_method' => $_POST['payment_method']
+                ], $_SESSION['cart']);
 
-            unset($_SESSION['cart'], $_SESSION['applied_coupon']);
-            $this->view('client/cart/success', [
-                'title' => 'Đặt hàng thành công',
-                'orderId' => $orderId
-            ]);
-            return;
+                unset($_SESSION['cart'], $_SESSION['applied_coupon']);
+                $this->view('client/cart/success', [
+                    'title' => 'Đặt hàng thành công',
+                    'orderId' => $orderId
+                ]);
+                return;
+            } catch (DomainException $e) {
+                $error = $e->getMessage();
+                if ($couponId !== null && strpos($error, 'Mã giảm giá') === 0) {
+                    unset($_SESSION['applied_coupon']);
+                    $discount = 0;
+                    $total = $subtotal;
+                }
+            }
         }
 
         $this->view('client/cart/checkout', [
             'title' => 'Thanh toán đơn hàng',
             'cart' => $_SESSION['cart'],
-            'total' => $total
+            'total' => $total,
+            'error' => $error
         ]);
     }
 }
