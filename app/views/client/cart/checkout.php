@@ -10,11 +10,11 @@
                     <form method="POST">
                         <div class="mb-3">
                             <label class="form-label">Họ và tên <span class="text-danger">*</span></label>
-                            <input type="text" name="customer_name" class="form-control" required value="<?= htmlspecialchars($_SESSION['user']['fullname'] ?? '') ?>">
+                            <input type="text" name="customer_name" class="form-control" required value="<?= htmlspecialchars($_SESSION['user']['name'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Số điện thoại <span class="text-danger">*</span></label>
-                            <input type="text" name="phone" class="form-control" required value="<?= htmlspecialchars($_SESSION['user']['phone'] ?? '') ?>">
+                            <input type="text" name="phone" class="form-control" required value="">
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Địa chỉ nhận hàng chi tiết <span class="text-danger">*</span></label>

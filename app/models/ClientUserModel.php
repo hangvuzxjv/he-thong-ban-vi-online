@@ -4,10 +4,10 @@ class ClientUserModel extends Database {
         return $this->queryOne("SELECT * FROM users WHERE email = ?", [$email]);
     }
 
-    public function register($fullname, $email, $password, $phone) {
+    public function register($fullname, $email, $password, $phone = '') {
         $hash = password_hash($password, PASSWORD_DEFAULT);
-        $sql = "INSERT INTO users (fullname, email, password, phone, role, status) VALUES (?, ?, ?, ?, 'client', 1)";
-        return $this->execute($sql, [$fullname, $email, $hash, $phone]);
+        $sql = "INSERT INTO users (fullname, email, password, phone, role, status) VALUES (?, ?, ?, ?, 'customer', 1)";
+        return $this->execute($sql, [$fullname, $email, $hash, $phone !== '' ? $phone : null]);
     }
 
     public function getOrdersByUser($userId) {

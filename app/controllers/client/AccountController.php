@@ -3,9 +3,6 @@ class AccountController extends Controller {
     private $userModel;
 
     public function __construct() {
-        if (!isset($_SESSION['user'])) {
-            $this->redirect('auth/login');
-        }
         $this->userModel = $this->model('ClientUserModel');
     }
 
