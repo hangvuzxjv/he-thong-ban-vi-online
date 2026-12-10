@@ -7,6 +7,18 @@ class App {
 
     public function __construct() {
         $url = $this->parseUrl();
+        $requiresAdmin = isset($url[0]) && strtolower($url[0]) === 'admin';
+        $requiresLogin = isset($url[0]) && strtolower($url[0]) === 'account';
+
+        if (isset($url[0]) && in_array(strtolower($url[0]), ['login', 'register', 'logout'], true)) {
+            $url = ['auth', strtolower($url[0])];
+        }
+
+        if ($requiresAdmin) {
+            (new Controller())->requireAdmin();
+        } elseif ($requiresLogin) {
+            (new Controller())->requireLogin();
+        }
 
         // Kiểm tra nếu URL bắt đầu bằng 'admin'
         if (isset($url[0]) && strtolower($url[0]) === 'admin') {
