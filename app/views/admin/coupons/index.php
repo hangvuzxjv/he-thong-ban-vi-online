@@ -8,6 +8,7 @@
             <div class="card-header bg-primary text-white">Tạo mã giảm giá mới</div>
             <div class="card-body">
                 <form method="POST">
+                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
                     <div class="mb-3">
                         <label class="form-label">Mã Voucher (VD: SALE50K)</label>
                         <input type="text" name="code" class="form-control text-uppercase" required>
@@ -60,7 +61,10 @@
                             <td><?= number_format($c['min_order']) ?> đ</td>
                             <td><?= date('d/m/Y', strtotime($c['expiry_date'])) ?></td>
                             <td>
-                                <a href="<?= BASE_URL ?>/admin/coupon/delete/<?= $c['id'] ?>" class="btn btn-sm btn-danger" onclick="return confirm('Xóa mã giảm giá này?')">Xóa</a>
+                                <form method="POST" action="<?= BASE_URL ?>/admin/coupon/delete/<?= $c['id'] ?>" class="d-inline" onsubmit="return confirm('Xóa mã giảm giá này?')">
+                                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+                                    <button type="submit" class="btn btn-sm btn-danger">Xóa</button>
+                                </form>
                             </td>
                         </tr>
                         <?php endforeach; ?>

@@ -21,4 +21,9 @@ class CategoryModel extends Database {
     public function delete($id) {
         return $this->execute("DELETE FROM categories WHERE id = ?", [$id]);
     }
+
+    public function hasProducts($id) {
+        $result = $this->queryOne("SELECT COUNT(*) AS total FROM products WHERE category_id = ?", [$id]);
+        return (int)$result['total'] > 0;
+    }
 }

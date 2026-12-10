@@ -35,9 +35,12 @@
                     </td>
                     <td>
                         <?php if ($u['role'] !== 'admin'): ?>
-                            <a href="<?= BASE_URL ?>/admin/user/toggle/<?= $u['id'] ?>" class="btn btn-sm <?= $u['status'] == 1 ? 'btn-outline-danger' : 'btn-outline-success' ?>">
-                                <?= $u['status'] == 1 ? 'Khóa tài khoản' : 'Mở khóa' ?>
-                            </a>
+                            <form method="POST" action="<?= BASE_URL ?>/admin/user/toggle/<?= $u['id'] ?>" class="d-inline">
+                                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+                                <button type="submit" class="btn btn-sm <?= $u['status'] == 1 ? 'btn-outline-danger' : 'btn-outline-success' ?>">
+                                    <?= $u['status'] == 1 ? 'Khóa tài khoản' : 'Mở khóa' ?>
+                                </button>
+                            </form>
                         <?php endif; ?>
                     </td>
                 </tr>
