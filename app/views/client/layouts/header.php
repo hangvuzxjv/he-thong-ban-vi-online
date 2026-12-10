@@ -6,12 +6,7 @@
     <title><?= e($title ?? 'Shop Ví Da Thủ Công') ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <style>
-        body { background-color: #f8f9fa; display: flex; flex-direction: column; min-height: 100vh; }
-        .main-content { flex: 1; }
-        .product-card { transition: transform 0.2s, box-shadow 0.2s; }
-        .product-card:hover { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
-    </style>
+    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/client/client.css">
 </head>
 <body>
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm">
@@ -19,7 +14,7 @@
         <a class="navbar-brand fw-bold" href="<?= BASE_URL ?>">
             <i class="bi bi-wallet2 text-warning me-2"></i>LEATHER WALLET
         </a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Mở menu">
             <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="navbarNav">
@@ -28,9 +23,9 @@
                 <li class="nav-item"><a class="nav-link" href="<?= BASE_URL ?>/product">Bộ sưu tập ví</a></li>
             </ul>
 
-            <form class="d-flex me-3" action="<?= BASE_URL ?>/product" method="GET">
+            <form class="d-flex site-search me-lg-3" action="<?= BASE_URL ?>/product" method="GET">
                 <input class="form-control form-control-sm me-2" type="search" name="q" placeholder="Tìm mẫu ví, chất liệu..." value="<?= e(is_string($_GET['q'] ?? null) ? $_GET['q'] : '') ?>">
-                <button class="btn btn-outline-warning btn-sm" type="submit"><i class="bi bi-search"></i></button>
+                <button class="btn btn-outline-warning btn-sm" type="submit" aria-label="Tìm kiếm"><i class="bi bi-search"></i></button>
             </form>
 
             <ul class="navbar-nav align-items-center">
@@ -79,7 +74,7 @@
 <div class="main-content">
     <?php if (!empty($_SESSION['wishlist_notice'])): ?>
         <div class="container pt-3">
-            <div class="alert alert-info mb-0"><?= e($_SESSION['wishlist_notice']) ?></div>
+            <div class="alert alert-info mb-0" role="status"><?= e($_SESSION['wishlist_notice']) ?></div>
         </div>
         <?php unset($_SESSION['wishlist_notice']); ?>
     <?php endif; ?>

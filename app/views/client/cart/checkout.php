@@ -4,7 +4,7 @@
     <h4 class="fw-bold mb-4"><?= e($title) ?></h4>
     <div class="row g-4">
         <div class="col-md-7">
-            <div class="card border-0 shadow-sm">
+            <div class="card border-0 shadow-sm checkout-card">
                 <div class="card-body p-4">
                     <h5 class="fw-bold mb-3">Thông tin người nhận hàng</h5>
                     <?php if (!empty($error)): ?>
@@ -42,18 +42,18 @@
         </div>
 
         <div class="col-md-5">
-            <div class="card border-0 shadow-sm">
+            <div class="card border-0 shadow-sm checkout-card">
                 <div class="card-header bg-dark text-white fw-bold">Tóm tắt đơn hàng</div>
                 <div class="card-body">
                     <?php foreach ($cart as $item): ?>
-                        <div class="d-flex justify-content-between border-bottom py-2 small">
-                            <div>
+                        <div class="d-flex justify-content-between align-items-start gap-3 border-bottom py-2 small">
+                            <div class="checkout-item-name">
                                 <strong><?= e($item['product_name']) ?></strong> (<?= e($item['color_name']) ?>) x <?= e($item['quantity']) ?>
                             </div>
                             <span><?= number_format($item['price'] * $item['quantity']) ?> đ</span>
                         </div>
                     <?php endforeach; ?>
-                    <div class="d-flex justify-content-between mt-3">
+                    <div class="d-flex justify-content-between align-items-center gap-3 mt-3">
                         <span class="fw-bold">Tổng cộng:</span>
                         <strong class="text-danger fs-5"><?= number_format($total) ?> đ</strong>
                     </div>

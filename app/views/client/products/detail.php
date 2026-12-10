@@ -4,13 +4,13 @@
     <div class="card border-0 shadow-sm p-4 mb-4">
         <div class="row g-4">
             <div class="col-md-5">
-                <img src="<?= BASE_URL ?>/uploads/products/<?= e($product['thumbnail']) ?>" class="img-fluid rounded border w-100" onerror="this.src='https://placehold.co/500x500?text=Leather+Wallet'">
+                <img src="<?= BASE_URL ?>/uploads/products/<?= e($product['thumbnail']) ?>" class="img-fluid rounded border product-detail-image" alt="<?= e($product['name']) ?>" onerror="this.onerror=null;this.src='<?= BASE_URL ?>/assets/client/placeholder.svg'">
             </div>
             <div class="col-md-7">
                 <span class="badge bg-secondary mb-2"><?= e($product['category_name']) ?></span>
                 <?php $isFavorite = in_array((int)$product['id'], $wishlistIds, true); ?>
                 <div class="d-flex justify-content-between align-items-start gap-3">
-                    <h3 class="fw-bold"><?= e($product['name']) ?></h3>
+                    <h3 class="fw-bold product-detail-title"><?= e($product['name']) ?></h3>
                     <form method="POST" action="<?= BASE_URL ?>/wishlist/toggle/<?= e($product['id']) ?>">
                         <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
                         <input type="hidden" name="return_to" value="<?= e($_SERVER['REQUEST_URI'] ?? BASE_URL) ?>">
@@ -39,6 +39,9 @@
 
                     <div class="mb-3">
                         <label class="form-label fw-bold">Chọn màu sắc <span class="text-danger">*</span></label>
+                        <?php if (empty($variants)): ?>
+                            <div class="alert alert-warning py-2">Sản phẩm hiện chưa có màu hàng sẵn.</div>
+                        <?php endif; ?>
                         <div class="d-flex flex-wrap gap-2">
                             <?php foreach ($variants as $idx => $v): ?>
                                 <div>
@@ -101,6 +104,9 @@
             <p class="small text-muted">Vui lòng <a href="<?= BASE_URL ?>/auth/login">đăng nhập</a> để gửi đánh giá sản phẩm.</p>
         <?php endif; ?>
 
+        <?php if (empty($reviews)): ?>
+            <p class="text-muted mb-0">Chưa có đánh giá nào. Hãy là người đầu tiên chia sẻ cảm nhận.</p>
+        <?php endif; ?>
         <?php foreach ($reviews as $r): ?>
             <div class="border-bottom py-2">
                 <div class="d-flex justify-content-between">

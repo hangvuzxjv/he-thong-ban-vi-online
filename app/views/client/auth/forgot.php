@@ -1,7 +1,7 @@
 <?php require_once APP_ROOT . '/views/client/layouts/header.php'; ?>
 
-<div class="container py-5">
-    <div class="card border-0 shadow-sm mx-auto" style="max-width: 480px;">
+<div class="container py-5 auth-page">
+    <div class="card border-0 shadow-sm mx-auto auth-card" style="max-width: 480px;">
         <div class="card-body p-4">
             <h4 class="fw-bold text-center mb-4"><?= e($title) ?></h4>
             <?php if (!empty($message)): ?>
