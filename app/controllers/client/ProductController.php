@@ -7,20 +7,55 @@ class ProductController extends Controller {
     }
 
     public function index() {
-        $keyword = trim($_GET['q'] ?? '');
-        $categoryId = (int)($_GET['cat'] ?? 0);
-        $sort = $_GET['sort'] ?? 'newest';
+        $keywordInput = $_GET['q'] ?? '';
+        $categoryInput = $_GET['cat'] ?? 0;
+        $minPriceInput = $_GET['min_price'] ?? '';
+        $maxPriceInput = $_GET['max_price'] ?? '';
+        $sortInput = $_GET['sort'] ?? 'newest';
+        $availabilityInput = $_GET['stock'] ?? 'all';
+        $pageInput = $_GET['page'] ?? 1;
+
+        $keyword = is_string($keywordInput) ? trim($keywordInput) : '';
+        $categoryId = is_scalar($categoryInput) ? max(0, (int)$categoryInput) : 0;
+        $minPrice = is_string($minPriceInput) && $minPriceInput !== '' && is_numeric($minPriceInput)
+            ? max(0, (int)$minPriceInput)
+            : null;
+        $maxPrice = is_string($maxPriceInput) && $maxPriceInput !== '' && is_numeric($maxPriceInput)
+            ? max(0, (int)$maxPriceInput)
+            : null;
+        $sort = is_string($sortInput) && in_array($sortInput, ['newest', 'price_asc', 'price_desc', 'name_asc'], true)
+            ? $sortInput
+            : 'newest';
+        $availability = is_string($availabilityInput) && in_array($availabilityInput, ['all', 'in_stock', 'out_of_stock'], true)
+            ? $availabilityInput
+            : 'all';
+        $page = is_scalar($pageInput) ? max(1, (int)$pageInput) : 1;
 
         $categories = $this->productModel->getActiveCategories();
-        $products = $this->productModel->filterProducts($keyword, $categoryId, $sort);
+        $result = $this->productModel->filterProducts(
+            $keyword,
+            $categoryId,
+            $sort,
+            $minPrice,
+            $maxPrice,
+            $availability,
+            $page,
+            12
+        );
 
         $this->view('client/products/index', [
             'title' => 'Tất cả mẫu ví da',
             'categories' => $categories,
-            'products' => $products,
+            'products' => $result['products'],
+            'totalResults' => $result['total'],
+            'currentPage' => $result['page'],
+            'totalPages' => $result['total_pages'],
             'keyword' => $keyword,
             'categoryId' => $categoryId,
-            'sort' => $sort
+            'minPrice' => $minPrice,
+            'maxPrice' => $maxPrice,
+            'sort' => $sort,
+            'availability' => $availability
         ]);
     }
 

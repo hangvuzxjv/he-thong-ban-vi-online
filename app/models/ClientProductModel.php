@@ -13,37 +13,75 @@ class ClientProductModel extends Database {
         return $this->queryAll($sql);
     }
 
-    public function filterProducts($keyword = '', $categoryId = 0, $sort = 'newest') {
-        $sql = "SELECT p.*, c.name AS category_name 
-                FROM products p 
-                JOIN categories c ON p.category_id = c.id 
-                WHERE p.status = 1 AND c.status = 1";
+    public function filterProducts($keyword = '', $categoryId = 0, $sort = 'newest', $minPrice = null, $maxPrice = null, $availability = 'all', $page = 1, $perPage = 12) {
+        $stockJoin = " LEFT JOIN (
+            SELECT product_id, SUM(stock_quantity) AS total_stock
+            FROM product_variants
+            GROUP BY product_id
+        ) inventory ON inventory.product_id = p.id";
+        $where = " FROM products p
+                   JOIN categories c ON p.category_id = c.id" . $stockJoin . "
+                   WHERE p.status = 1 AND c.status = 1";
         $params = [];
 
-        if (!empty($keyword)) {
-            $sql .= " AND (p.name LIKE ? OR p.material LIKE ?)";
+        if ($keyword !== '') {
+            $where .= " AND (p.name LIKE ? OR p.material LIKE ?)";
             $params[] = "%$keyword%";
             $params[] = "%$keyword%";
         }
 
         if ($categoryId > 0) {
-            $sql .= " AND p.category_id = ?";
+            $where .= " AND p.category_id = ?";
             $params[] = $categoryId;
         }
 
+        if ($minPrice !== null) {
+            $where .= " AND COALESCE(NULLIF(p.sale_price, 0), p.price) >= ?";
+            $params[] = $minPrice;
+        }
+
+        if ($maxPrice !== null) {
+            $where .= " AND COALESCE(NULLIF(p.sale_price, 0), p.price) <= ?";
+            $params[] = $maxPrice;
+        }
+
+        if ($availability === 'in_stock') {
+            $where .= " AND COALESCE(inventory.total_stock, 0) > 0";
+        } elseif ($availability === 'out_of_stock') {
+            $where .= " AND COALESCE(inventory.total_stock, 0) <= 0";
+        }
+
+        $count = $this->queryOne("SELECT COUNT(*) AS total" . $where, $params);
+        $totalResults = (int)$count['total'];
+        $perPage = max(1, (int)$perPage);
+        $totalPages = max(1, (int)ceil($totalResults / $perPage));
+        $page = min(max(1, (int)$page), $totalPages);
+        $offset = ($page - 1) * $perPage;
+
+        $sql = "SELECT p.*, c.name AS category_name, COALESCE(inventory.total_stock, 0) AS total_stock" . $where;
         switch ($sort) {
             case 'price_asc':
-                $sql .= " ORDER BY COALESCE(p.sale_price, p.price) ASC";
+                $sql .= " ORDER BY COALESCE(NULLIF(p.sale_price, 0), p.price) ASC, p.id DESC";
                 break;
             case 'price_desc':
-                $sql .= " ORDER BY COALESCE(p.sale_price, p.price) DESC";
+                $sql .= " ORDER BY COALESCE(NULLIF(p.sale_price, 0), p.price) DESC, p.id DESC";
+                break;
+            case 'name_asc':
+                $sql .= " ORDER BY p.name ASC, p.id DESC";
                 break;
             default:
                 $sql .= " ORDER BY p.id DESC";
                 break;
         }
 
-        return $this->queryAll($sql, $params);
+        $sql .= " LIMIT " . $perPage . " OFFSET " . $offset;
+
+        return [
+            'products' => $this->queryAll($sql, $params),
+            'total' => $totalResults,
+            'page' => $page,
+            'total_pages' => $totalPages
+        ];
     }
 
     public function getProductDetail($id) {
