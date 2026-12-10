@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" role="img" aria-label="Ảnh sản phẩm">
+  <rect width="640" height="480" fill="#f1efec"/>
+  <g fill="none" stroke="#b6a992" stroke-linecap="round" stroke-linejoin="round" stroke-width="14">
+    <path d="M164 166h306a28 28 0 0 1 28 28v156a28 28 0 0 1-28 28H170a34 34 0 0 1-34-34V200a34 34 0 0 1 34-34Z"/>
+    <path d="M136 220h362v74H372a38 38 0 0 1 0-76h126"/>
+    <circle cx="376" cy="257" r="7" fill="#b6a992" stroke="none"/>
+  </g>
+</svg>

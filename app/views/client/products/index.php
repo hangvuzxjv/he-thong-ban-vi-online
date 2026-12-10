@@ -56,15 +56,20 @@
         <div class="col-md-9">
             <h4 class="fw-bold mb-3"><?= e($title) ?> (<?= number_format($totalResults) ?> sản phẩm)</h4>
             <?php if (empty($products)): ?>
-                <div class="alert alert-warning">Chưa tìm thấy sản phẩm phù hợp. Hãy thử thay đổi từ khóa hoặc bộ lọc nhé.</div>
+                <div class="empty-state">
+                    <div class="empty-state-icon mb-3"><i class="bi bi-search"></i></div>
+                    <h5 class="fw-bold">Chưa tìm thấy sản phẩm phù hợp</h5>
+                    <p class="text-muted mb-3">Hãy thử đổi từ khóa hoặc bộ lọc để xem thêm mẫu ví.</p>
+                    <a href="<?= BASE_URL ?>/product" class="btn btn-dark">Xóa bộ lọc</a>
+                </div>
             <?php else: ?>
-                <div class="row g-3">
+                <div class="row g-3 product-grid">
                     <?php foreach ($products as $p): ?>
                     <div class="col-md-4 col-6">
                         <?php $isFavorite = in_array((int)$p['id'], $wishlistIds, true); ?>
                         <div class="card h-100 border-0 shadow-sm product-card position-relative">
                             <a href="<?= BASE_URL ?>/product/detail/<?= e($p['id']) ?>">
-                                <img src="<?= BASE_URL ?>/uploads/products/<?= e($p['thumbnail']) ?>" class="card-img-top object-fit-cover" style="height: 200px;" onerror="this.src='https://placehold.co/400x300?text=Leather+Wallet'">
+                                <img src="<?= BASE_URL ?>/uploads/products/<?= e($p['thumbnail']) ?>" class="card-img-top product-card-image" alt="<?= e($p['name']) ?>" onerror="this.onerror=null;this.src='<?= BASE_URL ?>/assets/client/placeholder.svg'">
                             </a>
                             <form method="POST" action="<?= BASE_URL ?>/wishlist/toggle/<?= e($p['id']) ?>" class="position-absolute top-0 end-0 m-2">
                                 <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
