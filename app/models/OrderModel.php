@@ -18,20 +18,42 @@ class OrderModel extends Database {
     }
 
     public function updateStatus($orderId, $newStatus) {
-        $order = $this->getById($orderId);
-        if (!$order) return false;
-
-        if ($newStatus === 'completed' && $order['status'] !== 'completed') {
-            $details = $this->getOrderDetails($orderId);
-            foreach ($details as $item) {
-                $this->execute(
-                    "UPDATE product_variants SET stock_quantity = GREATEST(0, stock_quantity - ?) WHERE id = ?",
-                    [$item['quantity'], $item['variant_id']]
-                );
-            }
+        if (!in_array($newStatus, ['pending', 'confirmed', 'shipping', 'completed', 'cancelled'], true)) {
+            return false;
         }
 
-        return $this->execute("UPDATE orders SET status = ? WHERE id = ?", [$newStatus, $orderId]);
+        $this->conn->beginTransaction();
+        try {
+            $order = $this->queryOne("SELECT * FROM orders WHERE id = ? FOR UPDATE", [$orderId]);
+            if (!$order) {
+                $this->conn->rollBack();
+                return false;
+            }
+
+            if ($newStatus === 'cancelled' && $order['status'] !== 'cancelled' && (int)$order['stock_restocked'] === 0) {
+                $details = $this->getOrderDetails($orderId);
+                foreach ($details as $item) {
+                    $this->execute(
+                        "UPDATE product_variants SET stock_quantity = stock_quantity + ? WHERE id = ?",
+                        [$item['quantity'], $item['variant_id']]
+                    );
+                }
+                $this->execute(
+                    "UPDATE orders SET status = ?, stock_restocked = 1 WHERE id = ?",
+                    [$newStatus, $orderId]
+                );
+            } else {
+                $this->execute("UPDATE orders SET status = ? WHERE id = ?", [$newStatus, $orderId]);
+            }
+
+            $this->conn->commit();
+            return true;
+        } catch (Throwable $e) {
+            if ($this->conn->inTransaction()) {
+                $this->conn->rollBack();
+            }
+            throw $e;
+        }
     }
 
     public function getStats() {
