@@ -61,10 +61,18 @@
                 <div class="row g-3">
                     <?php foreach ($products as $p): ?>
                     <div class="col-md-4 col-6">
-                        <div class="card h-100 border-0 shadow-sm product-card">
+                        <?php $isFavorite = in_array((int)$p['id'], $wishlistIds, true); ?>
+                        <div class="card h-100 border-0 shadow-sm product-card position-relative">
                             <a href="<?= BASE_URL ?>/product/detail/<?= e($p['id']) ?>">
                                 <img src="<?= BASE_URL ?>/uploads/products/<?= e($p['thumbnail']) ?>" class="card-img-top object-fit-cover" style="height: 200px;" onerror="this.src='https://placehold.co/400x300?text=Leather+Wallet'">
                             </a>
+                            <form method="POST" action="<?= BASE_URL ?>/wishlist/toggle/<?= e($p['id']) ?>" class="position-absolute top-0 end-0 m-2">
+                                <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                                <input type="hidden" name="return_to" value="<?= e($_SERVER['REQUEST_URI'] ?? BASE_URL) ?>">
+                                <button type="submit" class="btn btn-light rounded-circle shadow-sm" aria-label="<?= $isFavorite ? 'Bỏ khỏi yêu thích' : 'Thêm vào yêu thích' ?>">
+                                    <i class="bi <?= $isFavorite ? 'bi-heart-fill text-danger' : 'bi-heart' ?>"></i>
+                                </button>
+                            </form>
                             <div class="card-body d-flex flex-column">
                                 <small class="text-muted"><?= e($p['category_name']) ?></small>
                                 <h6 class="fw-bold mt-1">

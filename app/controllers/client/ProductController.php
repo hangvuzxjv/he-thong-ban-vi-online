@@ -42,6 +42,7 @@ class ProductController extends Controller {
             $page,
             12
         );
+        $wishlistIds = $this->getWishlistProductIds();
 
         $this->view('client/products/index', [
             'title' => 'Tất cả mẫu ví da',
@@ -55,7 +56,8 @@ class ProductController extends Controller {
             'minPrice' => $minPrice,
             'maxPrice' => $maxPrice,
             'sort' => $sort,
-            'availability' => $availability
+            'availability' => $availability,
+            'wishlistIds' => $wishlistIds
         ]);
     }
 
@@ -77,13 +79,23 @@ class ProductController extends Controller {
         $variants = $this->productModel->getVariantsByProduct($id);
         $reviews = $this->productModel->getReviewsByProduct($id);
         $categories = $this->productModel->getActiveCategories();
+        $wishlistIds = $this->getWishlistProductIds();
 
         $this->view('client/products/detail', [
             'title' => $product['name'],
             'categories' => $categories,
             'product' => $product,
             'variants' => $variants,
-            'reviews' => $reviews
+            'reviews' => $reviews,
+            'wishlistIds' => $wishlistIds
         ]);
+    }
+
+    private function getWishlistProductIds() {
+        if (!isset($_SESSION['user'])) {
+            return [];
+        }
+
+        return $this->model('WishlistModel')->getProductIdsByUser($_SESSION['user']['id']);
     }
 }

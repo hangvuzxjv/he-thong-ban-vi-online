@@ -53,6 +53,12 @@
                             <?php endif; ?>
                             <li><a class="dropdown-item" href="<?= BASE_URL ?>/account/profile">Hồ sơ</a></li>
                             <li><a class="dropdown-item" href="<?= BASE_URL ?>/account/password">Đổi mật khẩu</a></li>
+                            <li>
+                                <a class="dropdown-item d-flex justify-content-between align-items-center" href="<?= BASE_URL ?>/account/wishlist">
+                                    <span><i class="bi bi-heart me-1"></i>Yêu thích</span>
+                                    <span class="badge rounded-pill bg-danger"><?= e($_SESSION['user']['wishlist_count'] ?? 0) ?></span>
+                                </a>
+                            </li>
                             <li><a class="dropdown-item" href="<?= BASE_URL ?>/account/orders">Đơn hàng của tôi</a></li>
                             <li>
                                 <form method="POST" action="<?= BASE_URL ?>/logout">
@@ -71,3 +77,9 @@
     </div>
 </nav>
 <div class="main-content">
+    <?php if (!empty($_SESSION['wishlist_notice'])): ?>
+        <div class="container pt-3">
+            <div class="alert alert-info mb-0"><?= e($_SESSION['wishlist_notice']) ?></div>
+        </div>
+        <?php unset($_SESSION['wishlist_notice']); ?>
+    <?php endif; ?>
