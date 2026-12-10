@@ -7,10 +7,20 @@ class UserController extends Controller {
     }
 
     public function index() {
-        $users = $this->userModel->getAll();
+        $role = $this->queryString('role');
+        $filters = [
+            'search' => $this->queryString('search'),
+            'role' => in_array($role, ['admin', 'customer', 'client'], true) ? $role : '',
+            'locked' => in_array($this->queryString('locked'), ['0', '1'], true)
+                ? $this->queryString('locked')
+                : ''
+        ];
+        $result = $this->userModel->getAll($filters, $this->currentPage(), 15);
         $this->view('admin/users/index', [
             'title' => 'Quản lý người dùng',
-            'users' => $users
+            'users' => $result['items'],
+            'pagination' => $result['pagination'],
+            'filters' => $filters
         ]);
     }
 

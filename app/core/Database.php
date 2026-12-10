@@ -26,6 +26,28 @@ class Database {
         return $stmt->fetch();
     }
 
+    public function paginate($sql, $countSql, $params, $page, $perPage) {
+        $count = $this->queryOne($countSql, $params);
+        $totalResults = (int)($count['total'] ?? 0);
+        $perPage = max(1, (int)$perPage);
+        $totalPages = max(1, (int)ceil($totalResults / $perPage));
+        $currentPage = min(max(1, (int)$page), $totalPages);
+        $offset = ($currentPage - 1) * $perPage;
+
+        return [
+            'items' => $this->queryAll(
+                $sql . ' LIMIT ' . $perPage . ' OFFSET ' . $offset,
+                $params
+            ),
+            'pagination' => [
+                'current_page' => $currentPage,
+                'total_pages' => $totalPages,
+                'total_results' => $totalResults,
+                'per_page' => $perPage
+            ]
+        ];
+    }
+
     public function execute($sql, $params = []) {
         $stmt = $this->conn->prepare($sql);
         return $stmt->execute($params);

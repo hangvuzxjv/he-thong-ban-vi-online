@@ -1,7 +1,51 @@
 <?php
 class OrderModel extends Database {
-    public function getAll() {
-        return $this->queryAll("SELECT * FROM orders ORDER BY id DESC");
+    public function getAll($filters = [], $page = 1, $perPage = 15) {
+        $where = ['1 = 1'];
+        $params = [];
+
+        $search = trim((string)($filters['search'] ?? ''));
+        if ($search !== '') {
+            if (preg_match('/^#\d+$/', $search)) {
+                $search = substr($search, 1);
+            }
+            $where[] = "(CAST(o.id AS CHAR) LIKE ? OR o.customer_name LIKE ? OR u.email LIKE ? OR o.phone LIKE ?)";
+            $term = '%' . $search . '%';
+            array_push($params, $term, $term, $term, $term);
+        }
+
+        $status = $filters['status'] ?? '';
+        if (in_array($status, ['pending', 'confirmed', 'shipping', 'completed', 'cancelled'], true)) {
+            $where[] = 'o.status = ?';
+            $params[] = $status;
+        }
+
+        $paymentStatus = $filters['payment_status'] ?? '';
+        if (in_array($paymentStatus, ['unpaid', 'paid', 'refunded'], true)) {
+            $where[] = 'o.payment_status = ?';
+            $params[] = $paymentStatus;
+        }
+
+        $dateFrom = $filters['date_from'] ?? '';
+        if ($dateFrom !== '') {
+            $where[] = 'o.created_at >= ?';
+            $params[] = $dateFrom . ' 00:00:00';
+        }
+
+        $dateTo = $filters['date_to'] ?? '';
+        if ($dateTo !== '') {
+            $where[] = 'o.created_at < DATE_ADD(?, INTERVAL 1 DAY)';
+            $params[] = $dateTo;
+        }
+
+        $from = ' FROM orders o LEFT JOIN users u ON u.id = o.user_id WHERE ' . implode(' AND ', $where);
+        return $this->paginate(
+            'SELECT o.*, u.email AS customer_email' . $from . ' ORDER BY o.created_at DESC, o.id DESC',
+            'SELECT COUNT(*) AS total' . $from,
+            $params,
+            $page,
+            $perPage
+        );
     }
 
     public function getById($id) {

@@ -41,6 +41,25 @@
     <div class="col-md-8">
         <div class="card shadow-sm">
             <div class="card-body">
+                <form method="GET" action="<?= BASE_URL ?>/admin/coupon" class="row g-2 align-items-end mb-3">
+                    <div class="col-md-5">
+                        <label for="coupon-search" class="form-label">Tìm theo mã</label>
+                        <input id="coupon-search" type="search" name="search" class="form-control" value="<?= e($filters['search']) ?>" placeholder="Mã giảm giá">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="coupon-status" class="form-label">Trạng thái</label>
+                        <select id="coupon-status" name="status" class="form-select">
+                            <option value="">Tất cả</option>
+                            <option value="active" <?= $filters['status'] === 'active' ? 'selected' : '' ?>>Đang bật</option>
+                            <option value="disabled" <?= $filters['status'] === 'disabled' ? 'selected' : '' ?>>Đang tắt</option>
+                            <option value="expired" <?= $filters['status'] === 'expired' ? 'selected' : '' ?>>Hết hạn</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Lọc</button>
+                        <a href="<?= BASE_URL ?>/admin/coupon" class="btn btn-outline-secondary">Xóa lọc</a>
+                    </div>
+                </form>
                 <table class="table table-bordered align-middle mb-0">
                     <thead class="table-dark">
                         <tr>
@@ -48,11 +67,23 @@
                             <th>Mức giảm</th>
                             <th>Đơn tối thiểu</th>
                             <th>Hết hạn</th>
+                            <th>Trạng thái</th>
                             <th>Hành động</th>
                         </tr>
                     </thead>
                     <tbody>
+                        <?php if (empty($coupons)): ?>
+                            <tr><td colspan="6" class="text-center text-muted py-4">Không có mã giảm giá phù hợp.</td></tr>
+                        <?php else: ?>
                         <?php foreach ($coupons as $c): ?>
+                        <?php
+                        $couponStatusLabels = [
+                            'active' => ['Đang bật', 'bg-success'],
+                            'disabled' => ['Đang tắt', 'bg-secondary'],
+                            'expired' => ['Hết hạn', 'bg-danger']
+                        ];
+                        $couponStatus = $couponStatusLabels[$c['effective_status']] ?? ['Không rõ', 'bg-secondary'];
+                        ?>
                         <tr>
                             <td><span class="badge bg-success fs-6"><?= htmlspecialchars($c['code']) ?></span></td>
                             <td class="fw-bold text-danger">
@@ -60,6 +91,7 @@
                             </td>
                             <td><?= number_format($c['min_order']) ?> đ</td>
                             <td><?= date('d/m/Y', strtotime($c['expiry_date'])) ?></td>
+                            <td><span class="badge <?= e($couponStatus[1]) ?>"><?= e($couponStatus[0]) ?></span></td>
                             <td>
                                 <form method="POST" action="<?= BASE_URL ?>/admin/coupon/delete/<?= $c['id'] ?>" class="d-inline" onsubmit="return confirm('Xóa mã giảm giá này?')">
                                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
@@ -68,8 +100,10 @@
                             </td>
                         </tr>
                         <?php endforeach; ?>
+                        <?php endif; ?>
                     </tbody>
                 </table>
+                <?php require APP_ROOT . '/views/admin/partials/pagination.php'; ?>
             </div>
         </div>
     </div>
