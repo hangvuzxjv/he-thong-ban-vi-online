@@ -18,10 +18,10 @@
     <div class="row g-3 mb-5">
         <?php foreach ($categories as $cat): ?>
         <div class="col-md-3 col-6">
-            <a href="<?= BASE_URL ?>/product?cat=<?= $cat['id'] ?>" class="text-decoration-none">
+            <a href="<?= BASE_URL ?>/product?cat=<?= e($cat['id']) ?>" class="text-decoration-none">
                 <div class="card border-0 shadow-sm text-center p-3 h-100 product-card">
-                    <h6 class="fw-bold text-dark mb-1"><?= htmlspecialchars($cat['name']) ?></h6>
-                    <small class="text-muted"><?= htmlspecialchars($cat['description']) ?></small>
+                    <h6 class="fw-bold text-dark mb-1"><?= e($cat['name']) ?></h6>
+                    <small class="text-muted"><?= e($cat['description']) ?></small>
                 </div>
             </a>
         </div>
@@ -37,14 +37,14 @@
         <?php foreach ($products as $p): ?>
         <div class="col-lg-3 col-md-4 col-6">
             <div class="card h-100 border-0 shadow-sm product-card">
-                <a href="<?= BASE_URL ?>/product/detail/<?= $p['id'] ?>">
-                    <img src="<?= BASE_URL ?>/public/uploads/products/<?= htmlspecialchars($p['thumbnail']) ?>" class="card-img-top object-fit-cover" style="height: 220px;" onerror="this.src='https://placehold.co/400x300?text=Leather+Wallet'">
+                <a href="<?= BASE_URL ?>/product/detail/<?= e($p['id']) ?>">
+                    <img src="<?= BASE_URL ?>/uploads/products/<?= e($p['thumbnail']) ?>" class="card-img-top object-fit-cover" style="height: 220px;" onerror="this.src='https://placehold.co/400x300?text=Leather+Wallet'">
                 </a>
                 <div class="card-body d-flex flex-column">
-                    <small class="text-muted"><?= htmlspecialchars($p['category_name']) ?></small>
+                    <small class="text-muted"><?= e($p['category_name']) ?></small>
                     <h6 class="card-title fw-bold mt-1">
-                        <a href="<?= BASE_URL ?>/product/detail/<?= $p['id'] ?>" class="text-dark text-decoration-none">
-                            <?= htmlspecialchars($p['name']) ?>
+                        <a href="<?= BASE_URL ?>/product/detail/<?= e($p['id']) ?>" class="text-dark text-decoration-none">
+                            <?= e($p['name']) ?>
                         </a>
                     </h6>
                     <div class="mt-auto pt-2">
@@ -57,7 +57,7 @@
                     </div>
                 </div>
                 <div class="card-footer bg-white border-0 pt-0">
-                    <a href="<?= BASE_URL ?>/product/detail/<?= $p['id'] ?>" class="btn btn-dark btn-sm w-100">Chọn màu & Mua</a>
+                    <a href="<?= BASE_URL ?>/product/detail/<?= e($p['id']) ?>" class="btn btn-dark btn-sm w-100">Chọn màu & Mua</a>
                 </div>
             </div>
         </div>

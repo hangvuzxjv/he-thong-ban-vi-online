@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 class Controller {
     public function model($model) {
         $modelPath = APP_ROOT . '/models/' . $model . '.php';
