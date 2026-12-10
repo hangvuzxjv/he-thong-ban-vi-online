@@ -51,6 +51,8 @@
                                 <li><a class="dropdown-item fw-bold text-danger" href="<?= BASE_URL ?>/admin/dashboard">Trang Quản Trị</a></li>
                                 <li><hr class="dropdown-divider"></li>
                             <?php endif; ?>
+                            <li><a class="dropdown-item" href="<?= BASE_URL ?>/account/profile">Hồ sơ</a></li>
+                            <li><a class="dropdown-item" href="<?= BASE_URL ?>/account/password">Đổi mật khẩu</a></li>
                             <li><a class="dropdown-item" href="<?= BASE_URL ?>/account/orders">Đơn hàng của tôi</a></li>
                             <li>
                                 <form method="POST" action="<?= BASE_URL ?>/logout">

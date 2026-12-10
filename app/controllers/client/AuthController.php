@@ -124,6 +124,80 @@ class AuthController extends Controller {
         ]);
     }
 
+    public function forgot() {
+        $error = '';
+        $message = '';
+        $resetLink = '';
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $emailInput = $_POST['email'] ?? '';
+            $email = is_string($emailInput) ? trim($emailInput) : '';
+            if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                $error = 'Vui lòng nhập email hợp lệ.';
+            } else {
+                $message = 'Nếu email đã đăng ký, bạn có thể đặt lại mật khẩu bằng liên kết bên dưới.';
+                $user = $this->userModel->findByEmail($email);
+                if ($user && in_array($user['role'], ['client', 'customer'], true)) {
+                    $token = bin2hex(random_bytes(32));
+                    $this->userModel->createPasswordResetToken(
+                        $user['id'],
+                        hash('sha256', $token)
+                    );
+                    $resetLink = BASE_URL . '/auth/reset?token=' . rawurlencode($token);
+                }
+            }
+        }
+
+        $this->view('client/auth/forgot', [
+            'title' => 'Quên mật khẩu',
+            'error' => $error,
+            'message' => $message,
+            'resetLink' => $resetLink
+        ]);
+    }
+
+    public function reset() {
+        $tokenInput = $_SERVER['REQUEST_METHOD'] === 'POST'
+            ? ($_POST['token'] ?? '')
+            : ($_GET['token'] ?? '');
+        $token = is_string($tokenInput) ? $tokenInput : '';
+        $tokenIsValidFormat = preg_match('/\A[a-f0-9]{64}\z/', $token) === 1;
+        $tokenHash = $tokenIsValidFormat ? hash('sha256', $token) : '';
+        $resetAvailable = $tokenHash !== ''
+            && (bool)$this->userModel->findValidPasswordReset($tokenHash);
+        $error = '';
+        $success = '';
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $newPasswordInput = $_POST['new_password'] ?? '';
+            $confirmPasswordInput = $_POST['confirm_password'] ?? '';
+            $newPassword = is_string($newPasswordInput) ? $newPasswordInput : '';
+            $confirmPassword = is_string($confirmPasswordInput) ? $confirmPasswordInput : '';
+
+            if (!$resetAvailable) {
+                $error = 'Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.';
+            } elseif (strlen($newPassword) < 6) {
+                $error = 'Mật khẩu mới phải có ít nhất 6 ký tự.';
+            } elseif ($newPassword !== $confirmPassword) {
+                $error = 'Mật khẩu nhập lại không khớp.';
+            } elseif ($this->userModel->resetPassword($tokenHash, $newPassword)) {
+                $success = 'Đặt lại mật khẩu thành công. Bạn có thể đăng nhập bằng mật khẩu mới.';
+                $resetAvailable = false;
+            } else {
+                $error = 'Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.';
+                $resetAvailable = false;
+            }
+        }
+
+        $this->view('client/auth/reset', [
+            'title' => 'Đặt lại mật khẩu',
+            'token' => $token,
+            'resetAvailable' => $resetAvailable,
+            'error' => $error,
+            'success' => $success
+        ]);
+    }
+
     public function logout() {
         $this->requirePost();
 

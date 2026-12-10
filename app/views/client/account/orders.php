@@ -2,6 +2,9 @@
 
 <div class="container py-4">
     <h4 class="fw-bold mb-4"><?= e($title) ?></h4>
+    <?php if (!empty($notice)): ?>
+        <div class="alert alert-info"><?= e($notice) ?></div>
+    <?php endif; ?>
     <?php if (empty($orders)): ?>
         <div class="alert alert-info">Bạn chưa có đơn hàng nào. <a href="<?= BASE_URL ?>/product">Mua sắm ngay</a></div>
     <?php else: ?>
@@ -19,7 +22,15 @@
         <div class="card border-0 shadow-sm mb-3">
             <div class="card-header bg-white d-flex justify-content-between align-items-center">
                 <span><strong>Đơn hàng #<?= e($o['id']) ?></strong> - Ngày đặt: <?= e(date('d/m/Y H:i', strtotime($o['created_at']))) ?></span>
-                <span class="badge <?= e($st[1]) ?>"><?= e($st[0]) ?></span>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge <?= e($st[1]) ?>"><?= e($st[0]) ?></span>
+                    <?php if ($o['status'] === 'pending'): ?>
+                        <form method="POST" action="<?= BASE_URL ?>/account/cancel/<?= e($o['id']) ?>" onsubmit="return confirm('Bạn có chắc muốn hủy đơn hàng này?')">
+                            <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Hủy đơn</button>
+                        </form>
+                    <?php endif; ?>
+                </div>
             </div>
             <div class="card-body">
                 <?php foreach ($o['items'] as $item): ?>
