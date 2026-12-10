@@ -33,44 +33,52 @@
         <a href="<?= BASE_URL ?>/product" class="btn btn-outline-dark btn-sm">Xem tất cả &rarr;</a>
     </div>
 
-    <div class="row g-4">
-        <?php foreach ($products as $p): ?>
-        <div class="col-lg-3 col-md-4 col-6">
-            <?php $isFavorite = in_array((int)$p['id'], $wishlistIds, true); ?>
-            <div class="card h-100 border-0 shadow-sm product-card position-relative">
-                <a href="<?= BASE_URL ?>/product/detail/<?= e($p['id']) ?>">
-                    <img src="<?= BASE_URL ?>/uploads/products/<?= e($p['thumbnail']) ?>" class="card-img-top object-fit-cover" style="height: 220px;" onerror="this.src='https://placehold.co/400x300?text=Leather+Wallet'">
-                </a>
-                <form method="POST" action="<?= BASE_URL ?>/wishlist/toggle/<?= e($p['id']) ?>" class="position-absolute top-0 end-0 m-2">
-                    <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
-                    <input type="hidden" name="return_to" value="<?= e($_SERVER['REQUEST_URI'] ?? BASE_URL) ?>">
-                    <button type="submit" class="btn btn-light rounded-circle shadow-sm" aria-label="<?= $isFavorite ? 'Bỏ khỏi yêu thích' : 'Thêm vào yêu thích' ?>">
-                        <i class="bi <?= $isFavorite ? 'bi-heart-fill text-danger' : 'bi-heart' ?>"></i>
-                    </button>
-                </form>
-                <div class="card-body d-flex flex-column">
-                    <small class="text-muted"><?= e($p['category_name']) ?></small>
-                    <h6 class="card-title fw-bold mt-1">
-                        <a href="<?= BASE_URL ?>/product/detail/<?= e($p['id']) ?>" class="text-dark text-decoration-none">
-                            <?= e($p['name']) ?>
-                        </a>
-                    </h6>
-                    <div class="mt-auto pt-2">
-                        <?php if ($p['sale_price']): ?>
-                            <span class="text-danger fw-bold fs-6"><?= number_format($p['sale_price']) ?> đ</span>
-                            <small class="text-decoration-line-through text-muted ms-1"><?= number_format($p['price']) ?> đ</small>
-                        <?php else: ?>
-                            <span class="text-dark fw-bold fs-6"><?= number_format($p['price']) ?> đ</span>
-                        <?php endif; ?>
+    <?php if (empty($products)): ?>
+        <div class="empty-state">
+            <div class="empty-state-icon mb-3"><i class="bi bi-wallet2"></i></div>
+            <h5 class="fw-bold">Sản phẩm đang được cập nhật</h5>
+            <p class="text-muted mb-0">Vui lòng quay lại sau để khám phá các mẫu ví mới.</p>
+        </div>
+    <?php else: ?>
+        <div class="row g-4 product-grid">
+            <?php foreach ($products as $p): ?>
+            <div class="col-lg-3 col-md-4 col-6">
+                <?php $isFavorite = in_array((int)$p['id'], $wishlistIds, true); ?>
+                <div class="card h-100 border-0 shadow-sm product-card position-relative">
+                    <a href="<?= BASE_URL ?>/product/detail/<?= e($p['id']) ?>">
+                        <img src="<?= BASE_URL ?>/uploads/products/<?= e($p['thumbnail']) ?>" class="card-img-top product-card-image" alt="<?= e($p['name']) ?>" onerror="this.onerror=null;this.src='<?= BASE_URL ?>/assets/client/placeholder.svg'">
+                    </a>
+                    <form method="POST" action="<?= BASE_URL ?>/wishlist/toggle/<?= e($p['id']) ?>" class="position-absolute top-0 end-0 m-2">
+                        <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                        <input type="hidden" name="return_to" value="<?= e($_SERVER['REQUEST_URI'] ?? BASE_URL) ?>">
+                        <button type="submit" class="btn btn-light rounded-circle shadow-sm" aria-label="<?= $isFavorite ? 'Bỏ khỏi yêu thích' : 'Thêm vào yêu thích' ?>">
+                            <i class="bi <?= $isFavorite ? 'bi-heart-fill text-danger' : 'bi-heart' ?>"></i>
+                        </button>
+                    </form>
+                    <div class="card-body d-flex flex-column">
+                        <small class="text-muted"><?= e($p['category_name']) ?></small>
+                        <h6 class="card-title fw-bold mt-1">
+                            <a href="<?= BASE_URL ?>/product/detail/<?= e($p['id']) ?>" class="text-dark text-decoration-none">
+                                <?= e($p['name']) ?>
+                            </a>
+                        </h6>
+                        <div class="mt-auto pt-2">
+                            <?php if ($p['sale_price']): ?>
+                                <span class="text-danger fw-bold fs-6"><?= number_format($p['sale_price']) ?> đ</span>
+                                <small class="text-decoration-line-through text-muted ms-1"><?= number_format($p['price']) ?> đ</small>
+                            <?php else: ?>
+                                <span class="text-dark fw-bold fs-6"><?= number_format($p['price']) ?> đ</span>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-white border-0 pt-0">
+                        <a href="<?= BASE_URL ?>/product/detail/<?= e($p['id']) ?>" class="btn btn-dark btn-sm w-100">Chọn màu & Mua</a>
                     </div>
                 </div>
-                <div class="card-footer bg-white border-0 pt-0">
-                    <a href="<?= BASE_URL ?>/product/detail/<?= e($p['id']) ?>" class="btn btn-dark btn-sm w-100">Chọn màu & Mua</a>
-                </div>
             </div>
+            <?php endforeach; ?>
         </div>
-        <?php endforeach; ?>
-    </div>
+    <?php endif; ?>
 </div>
 
 <?php require_once APP_ROOT . '/views/client/layouts/footer.php'; ?>

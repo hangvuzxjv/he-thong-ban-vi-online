@@ -3,10 +3,15 @@
 <div class="container py-4">
     <h4 class="fw-bold mb-4"><?= e($title) ?></h4>
     <?php if (!empty($notice)): ?>
-        <div class="alert alert-info"><?= e($notice) ?></div>
+        <div class="alert alert-info" role="status"><?= e($notice) ?></div>
     <?php endif; ?>
     <?php if (empty($orders)): ?>
-        <div class="alert alert-info">Bạn chưa có đơn hàng nào. <a href="<?= BASE_URL ?>/product">Mua sắm ngay</a></div>
+        <div class="empty-state">
+            <div class="empty-state-icon mb-3"><i class="bi bi-receipt"></i></div>
+            <h5 class="fw-bold">Bạn chưa có đơn hàng nào</h5>
+            <p class="text-muted mb-3">Đơn hàng sau khi đặt sẽ xuất hiện tại đây.</p>
+            <a href="<?= BASE_URL ?>/product" class="btn btn-warning">Mua sắm ngay</a>
+        </div>
     <?php else: ?>
         <?php
         $statusMap = [
@@ -20,9 +25,9 @@
             $st = $statusMap[$o['status']] ?? ['Không rõ', 'bg-secondary'];
         ?>
         <div class="card border-0 shadow-sm mb-3">
-            <div class="card-header bg-white d-flex justify-content-between align-items-center">
-                <span><strong>Đơn hàng #<?= e($o['id']) ?></strong> - Ngày đặt: <?= e(date('d/m/Y H:i', strtotime($o['created_at']))) ?></span>
-                <div class="d-flex align-items-center gap-2">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center account-order-header">
+                <span class="account-order-meta"><strong>Đơn hàng #<?= e($o['id']) ?></strong> - Ngày đặt: <?= e(date('d/m/Y H:i', strtotime($o['created_at']))) ?></span>
+                <div class="d-flex align-items-center gap-2 account-order-meta">
                     <span class="badge <?= e($st[1]) ?>"><?= e($st[0]) ?></span>
                     <?php if ($o['status'] === 'pending'): ?>
                         <form method="POST" action="<?= BASE_URL ?>/account/cancel/<?= e($o['id']) ?>" onsubmit="return confirm('Bạn có chắc muốn hủy đơn hàng này?')">
