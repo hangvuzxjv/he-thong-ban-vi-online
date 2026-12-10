@@ -94,10 +94,7 @@ class AuthController extends Controller {
     }
 
     public function logout() {
-        if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
-            http_response_code(405);
-            exit();
-        }
+        $this->requirePost();
 
         unset($_SESSION['user']);
         session_regenerate_id(true);

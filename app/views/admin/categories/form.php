@@ -8,6 +8,7 @@
 <div class="card shadow-sm" style="max-width: 600px;">
     <div class="card-body">
         <form method="POST">
+            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
             <div class="mb-3">
                 <label class="form-label">Tên danh mục ví <span class="text-danger">*</span></label>
                 <input type="text" name="name" class="form-control" required value="<?= htmlspecialchars($category['name'] ?? '') ?>">

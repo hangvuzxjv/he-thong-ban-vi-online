@@ -7,6 +7,10 @@
     </a>
 </div>
 
+<?php if (!empty($notice)): ?>
+    <div class="alert alert-warning"><?= htmlspecialchars($notice, ENT_QUOTES, 'UTF-8') ?></div>
+<?php endif; ?>
+
 <div class="card shadow-sm">
     <div class="card-body">
         <table class="table table-bordered table-hover align-middle mb-0">
@@ -36,7 +40,10 @@
                     </td>
                     <td>
                         <a href="<?= BASE_URL ?>/admin/category/edit/<?= $cat['id'] ?>" class="btn btn-sm btn-warning">Sửa</a>
-                        <a href="<?= BASE_URL ?>/admin/category/delete/<?= $cat['id'] ?>" class="btn btn-sm btn-danger" onclick="return confirm('Xóa danh mục này sẽ xóa toàn bộ ví thuộc danh mục. Bạn chắc chắn chứ?')">Xóa</a>
+                        <form method="POST" action="<?= BASE_URL ?>/admin/category/delete/<?= $cat['id'] ?>" class="d-inline" onsubmit="return confirm('Xóa danh mục này?')">
+                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+                            <button type="submit" class="btn btn-sm btn-danger">Xóa</button>
+                        </form>
                     </td>
                 </tr>
                 <?php endforeach; ?>

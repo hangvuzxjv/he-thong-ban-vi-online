@@ -59,6 +59,10 @@ class App {
         // Lấy các tham số còn lại
         $this->params = $url ? array_values($url) : [];
 
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $this->controller->verifyCsrfToken();
+        }
+
         call_user_func_array([$this->controller, $this->method], $this->params);
     }
 

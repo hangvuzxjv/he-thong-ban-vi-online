@@ -36,7 +36,10 @@
                                     <td><?= $item['quantity'] ?></td>
                                     <td class="fw-bold"><?= number_format($item['price'] * $item['quantity']) ?> đ</td>
                                     <td>
-                                        <a href="<?= BASE_URL ?>/cart/remove/<?= $item['key'] ?>" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+                                        <form method="POST" action="<?= BASE_URL ?>/cart/remove/<?= rawurlencode($item['key']) ?>" class="d-inline">
+                                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                        </form>
                                     </td>
                                 </tr>
                                 <?php endforeach; ?>
@@ -50,6 +53,7 @@
                 <div class="card border-0 shadow-sm mb-3">
                     <div class="card-body">
                         <form method="POST">
+                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
                             <label class="form-label fw-bold small">Mã giảm giá (VD: TANTHU30K, GIAM10PT)</label>
                             <div class="input-group">
                                 <input type="text" name="coupon_code" class="form-control text-uppercase" placeholder="Nhập mã...">

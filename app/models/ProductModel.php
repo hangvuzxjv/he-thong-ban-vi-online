@@ -48,6 +48,27 @@ class ProductModel extends Database {
         return $this->execute("DELETE FROM products WHERE id = ?", [$id]);
     }
 
+    public function hasOrderHistory($productId) {
+        $sql = "SELECT COUNT(*) AS total
+                FROM order_details od
+                JOIN product_variants pv ON od.variant_id = pv.id
+                WHERE pv.product_id = ?";
+        $result = $this->queryOne($sql, [$productId]);
+        return (int)$result['total'] > 0;
+    }
+
+    public function hide($id) {
+        return $this->execute("UPDATE products SET status = 0 WHERE id = ?", [$id]);
+    }
+
+    public function hasVariantOrderHistory($variantId) {
+        $result = $this->queryOne(
+            "SELECT COUNT(*) AS total FROM order_details WHERE variant_id = ?",
+            [$variantId]
+        );
+        return (int)$result['total'] > 0;
+    }
+
     public function getVariants($productId) {
         return $this->queryAll("SELECT * FROM product_variants WHERE product_id = ?", [$productId]);
     }

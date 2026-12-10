@@ -7,6 +7,10 @@
     </a>
 </div>
 
+<?php if (!empty($notice)): ?>
+    <div class="alert alert-info"><?= htmlspecialchars($notice, ENT_QUOTES, 'UTF-8') ?></div>
+<?php endif; ?>
+
 <div class="card shadow-sm">
     <div class="card-body">
         <table class="table table-bordered table-hover align-middle mb-0">
@@ -18,6 +22,7 @@
                     <th>Danh mục</th>
                     <th>Giá bán</th>
                     <th>Tồn kho</th>
+                    <th>Trạng thái</th>
                     <th width="230">Hành động</th>
                 </tr>
             </thead>
@@ -47,9 +52,17 @@
                         </span>
                     </td>
                     <td>
+                        <span class="badge <?= (int)$p['status'] === 1 ? 'bg-success' : 'bg-secondary' ?>">
+                            <?= (int)$p['status'] === 1 ? 'Hiển thị' : 'Đã ẩn' ?>
+                        </span>
+                    </td>
+                    <td>
                         <a href="<?= BASE_URL ?>/admin/product/variants/<?= $p['id'] ?>" class="btn btn-sm btn-info text-white">Màu sắc</a>
                         <a href="<?= BASE_URL ?>/admin/product/edit/<?= $p['id'] ?>" class="btn btn-sm btn-warning">Sửa</a>
-                        <a href="<?= BASE_URL ?>/admin/product/delete/<?= $p['id'] ?>" class="btn btn-sm btn-danger" onclick="return confirm('Xóa sản phẩm này?')">Xóa</a>
+                        <form method="POST" action="<?= BASE_URL ?>/admin/product/delete/<?= $p['id'] ?>" class="d-inline" onsubmit="return confirm('Xóa hoặc ẩn sản phẩm này?')">
+                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+                            <button type="submit" class="btn btn-sm btn-danger">Xóa/Ẩn</button>
+                        </form>
                     </td>
                 </tr>
                 <?php endforeach; ?>

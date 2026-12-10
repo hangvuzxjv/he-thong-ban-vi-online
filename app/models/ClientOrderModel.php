@@ -4,7 +4,8 @@ class ClientOrderModel extends Database {
         $sql = "SELECT pv.*, p.name AS product_name, p.price, p.sale_price, p.thumbnail 
                 FROM product_variants pv 
                 JOIN products p ON pv.product_id = p.id 
-                WHERE pv.id = ?";
+                JOIN categories c ON p.category_id = c.id
+                WHERE pv.id = ? AND p.status = 1 AND c.status = 1";
         return $this->queryOne($sql, [$variantId]);
     }
 
@@ -66,7 +67,12 @@ class ClientOrderModel extends Database {
             ksort($quantities, SORT_NUMERIC);
             foreach ($quantities as $variantId => $quantity) {
                 $variant = $this->queryOne(
-                    "SELECT stock_quantity FROM product_variants WHERE id = ? FOR UPDATE",
+                    "SELECT pv.stock_quantity
+                     FROM product_variants pv
+                     JOIN products p ON pv.product_id = p.id
+                     JOIN categories c ON p.category_id = c.id
+                     WHERE pv.id = ? AND p.status = 1 AND c.status = 1
+                     FOR UPDATE",
                     [$variantId]
                 );
                 if (!$variant || (int)$variant['stock_quantity'] < $quantity) {
