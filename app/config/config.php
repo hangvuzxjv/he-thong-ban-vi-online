@@ -14,6 +14,13 @@ if (!defined('DB_HOST')) define('DB_HOST', 'localhost');
 if (!defined('DB_USER')) define('DB_USER', 'root');
 if (!defined('DB_PASS')) define('DB_PASS', '');
 if (!defined('DB_NAME')) define('DB_NAME', 'shop_ban_vi');
+if (!defined('BANK_TRANSFER_DETAILS')) {
+    define('BANK_TRANSFER_DETAILS', [
+        'bank_name' => '',
+        'account_name' => '',
+        'account_number' => ''
+    ]);
+}
 
 if (!function_exists('e')) {
     function e($value) {

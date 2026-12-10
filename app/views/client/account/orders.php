@@ -18,11 +18,17 @@
             'pending' => ['Chờ xác nhận', 'bg-warning text-dark'],
             'confirmed' => ['Đã xác nhận', 'bg-info text-dark'],
             'shipping' => ['Đang giao hàng', 'bg-primary'],
-            'completed' => ['Hoàn thành', 'bg-success'],
+            'completed' => ['Đã giao', 'bg-success'],
             'cancelled' => ['Đã hủy', 'bg-danger']
+        ];
+        $paymentStatusMap = [
+            'unpaid' => ['Chưa thanh toán', 'bg-warning text-dark'],
+            'paid' => ['Đã thanh toán', 'bg-success'],
+            'refunded' => ['Đã hoàn tiền', 'bg-secondary']
         ];
         foreach ($orders as $o):
             $st = $statusMap[$o['status']] ?? ['Không rõ', 'bg-secondary'];
+            $paymentStatus = $paymentStatusMap[$o['payment_status']] ?? ['Không rõ', 'bg-secondary'];
         ?>
         <div class="card border-0 shadow-sm mb-3">
             <div class="card-header bg-white d-flex justify-content-between align-items-center account-order-header">
@@ -38,6 +44,30 @@
                 </div>
             </div>
             <div class="card-body">
+                <div class="mb-3 small">
+                    <div>Phương thức: <strong><?= $o['payment_method'] === 'BANKING' ? 'Chuyển khoản' : 'COD' ?></strong></div>
+                    <div>Thanh toán: <span class="badge <?= e($paymentStatus[1]) ?>"><?= e($paymentStatus[0]) ?></span></div>
+                </div>
+                <?php if ($o['payment_method'] === 'BANKING' && $o['payment_status'] === 'unpaid'): ?>
+                    <?php if (!empty($bankTransferDetails['account_number'])): ?>
+                        <div class="alert alert-info small" role="status">
+                            <strong>Hướng dẫn chuyển khoản</strong>
+                            <?php if (!empty($bankTransferDetails['bank_name'])): ?>
+                                <div>Ngân hàng: <?= e($bankTransferDetails['bank_name']) ?></div>
+                            <?php endif; ?>
+                            <?php if (!empty($bankTransferDetails['account_name'])): ?>
+                                <div>Chủ tài khoản: <?= e($bankTransferDetails['account_name']) ?></div>
+                            <?php endif; ?>
+                            <div>Số tài khoản: <?= e($bankTransferDetails['account_number']) ?></div>
+                            <div>Số tiền: <?= number_format($o['total_money']) ?> đ</div>
+                            <div>Nội dung chuyển khoản: <strong><?= e($o['id']) ?></strong></div>
+                        </div>
+                    <?php else: ?>
+                        <div class="alert alert-warning small" role="status">
+                            Thông tin tài khoản nhận chuyển khoản chưa được cấu hình. Vui lòng liên hệ cửa hàng.
+                        </div>
+                    <?php endif; ?>
+                <?php endif; ?>
                 <?php foreach ($o['items'] as $item): ?>
                     <div class="d-flex justify-content-between border-bottom py-2 small">
                         <div>

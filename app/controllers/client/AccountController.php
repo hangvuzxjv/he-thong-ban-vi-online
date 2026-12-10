@@ -18,7 +18,8 @@ class AccountController extends Controller {
         $this->view('client/account/orders', [
             'title' => 'Lịch sử đơn hàng của tôi',
             'orders' => $orders,
-            'notice' => $notice
+            'notice' => $notice,
+            'bankTransferDetails' => BANK_TRANSFER_DETAILS
         ]);
     }
 
