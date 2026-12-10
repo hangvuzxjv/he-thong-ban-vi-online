@@ -6,13 +6,19 @@
         <div class="alert alert-danger"><?= e($cartError) ?></div>
     <?php endif; ?>
     <?php if (empty($cart)): ?>
-        <div class="alert alert-warning">Giỏ hàng trống. <a href="<?= BASE_URL ?>/product">Chọn mua ví ngay</a></div>
+        <div class="empty-state">
+            <div class="empty-state-icon mb-3"><i class="bi bi-bag"></i></div>
+            <h5 class="fw-bold">Giỏ hàng của bạn đang trống</h5>
+            <p class="text-muted mb-3">Khám phá bộ sưu tập và chọn mẫu ví phù hợp với bạn.</p>
+            <a href="<?= BASE_URL ?>/product" class="btn btn-warning">Tiếp tục mua sắm</a>
+        </div>
     <?php else: ?>
         <div class="row g-4">
             <div class="col-md-8">
                 <div class="card border-0 shadow-sm">
                     <div class="card-body">
-                        <table class="table align-middle mb-0">
+                        <div class="table-responsive">
+                        <table class="table align-middle mb-0 cart-table-min-width">
                             <thead>
                                 <tr>
                                     <th>Sản phẩm</th>
@@ -26,12 +32,16 @@
                                 <?php foreach ($cart as $item): ?>
                                 <tr>
                                     <td>
-                                        <img src="<?= BASE_URL ?>/uploads/products/<?= e($item['thumbnail']) ?>" alt="<?= e($item['product_name']) ?>" class="rounded border me-2" style="width: 64px; height: 64px; object-fit: cover;" onerror="this.src='https://placehold.co/64x64?text=Wallet'">
-                                        <div class="fw-bold"><?= e($item['product_name']) ?></div>
-                                        <small class="text-muted">Màu: <?= e($item['color_name']) ?></small>
-                                        <?php if (!empty($item['custom_note'])): ?>
-                                            <div class="small text-primary">Khắc tên: <?= e($item['custom_note']) ?></div>
-                                        <?php endif; ?>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <img src="<?= BASE_URL ?>/uploads/products/<?= e($item['thumbnail']) ?>" alt="<?= e($item['product_name']) ?>" class="rounded border cart-product-image" onerror="this.onerror=null;this.src='<?= BASE_URL ?>/assets/client/placeholder.svg'">
+                                            <div class="cart-product-copy">
+                                                <div class="fw-bold"><?= e($item['product_name']) ?></div>
+                                                <small class="text-muted">Màu: <?= e($item['color_name']) ?></small>
+                                                <?php if (!empty($item['custom_note'])): ?>
+                                                    <div class="small text-primary">Khắc tên: <?= e($item['custom_note']) ?></div>
+                                                <?php endif; ?>
+                                            </div>
+                                        </div>
                                     </td>
                                     <td><?= number_format($item['price']) ?> đ</td>
                                     <td><?= e($item['quantity']) ?></td>
@@ -46,6 +56,7 @@
                                 <?php endforeach; ?>
                             </tbody>
                         </table>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -61,7 +72,7 @@
                                 <button type="submit" name="apply_coupon" class="btn btn-dark">Áp dụng</button>
                             </div>
                             <?php if (!empty($couponMsg)): ?>
-                                <div class="small text-info mt-1"><?= e($couponMsg) ?></div>
+                                <div class="alert alert-info py-2 mt-2 mb-0 small" role="status"><?= e($couponMsg) ?></div>
                             <?php endif; ?>
                         </form>
                     </div>
