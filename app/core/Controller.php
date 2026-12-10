@@ -11,6 +11,12 @@ class Controller {
 
     public function view($view, $data = []) {
         $data['csrfToken'] = $this->csrfToken();
+        if (strpos($view, 'client/') === 0
+            && isset($_SESSION['user'])
+            && !isset($_SESSION['user']['wishlist_count'])) {
+            $wishlistModel = $this->model('WishlistModel');
+            $_SESSION['user']['wishlist_count'] = $wishlistModel->countActiveByUser($_SESSION['user']['id']);
+        }
         extract($data);
         $viewPath = APP_ROOT . '/views/' . $view . '.php';
         if (file_exists($viewPath)) {

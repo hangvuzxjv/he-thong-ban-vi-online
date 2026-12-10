@@ -8,7 +8,17 @@
             </div>
             <div class="col-md-7">
                 <span class="badge bg-secondary mb-2"><?= e($product['category_name']) ?></span>
-                <h3 class="fw-bold"><?= e($product['name']) ?></h3>
+                <?php $isFavorite = in_array((int)$product['id'], $wishlistIds, true); ?>
+                <div class="d-flex justify-content-between align-items-start gap-3">
+                    <h3 class="fw-bold"><?= e($product['name']) ?></h3>
+                    <form method="POST" action="<?= BASE_URL ?>/wishlist/toggle/<?= e($product['id']) ?>">
+                        <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                        <input type="hidden" name="return_to" value="<?= e($_SERVER['REQUEST_URI'] ?? BASE_URL) ?>">
+                        <button type="submit" class="btn btn-outline-danger" aria-label="<?= $isFavorite ? 'Bỏ khỏi yêu thích' : 'Thêm vào yêu thích' ?>">
+                            <i class="bi <?= $isFavorite ? 'bi-heart-fill' : 'bi-heart' ?>"></i>
+                        </button>
+                    </form>
+                </div>
                 <div class="my-3">
                     <?php if ($product['sale_price']): ?>
                         <span class="text-danger fw-bold fs-3"><?= number_format($product['sale_price']) ?> đ</span>

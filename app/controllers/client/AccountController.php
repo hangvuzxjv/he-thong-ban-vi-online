@@ -22,6 +22,21 @@ class AccountController extends Controller {
         ]);
     }
 
+    public function wishlist() {
+        $wishlistModel = $this->model('WishlistModel');
+        $userId = $_SESSION['user']['id'];
+        $products = $wishlistModel->getProductsByUser($userId);
+        $_SESSION['user']['wishlist_count'] = count($products);
+        $notice = $_SESSION['wishlist_notice'] ?? '';
+        unset($_SESSION['wishlist_notice']);
+
+        $this->view('client/account/wishlist', [
+            'title' => 'Danh sách yêu thích',
+            'products' => $products,
+            'notice' => $notice
+        ]);
+    }
+
     public function profile() {
         $profile = $this->userModel->getProfile($_SESSION['user']['id']);
         if (!$profile) {

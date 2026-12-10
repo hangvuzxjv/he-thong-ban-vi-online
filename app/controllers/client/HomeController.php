@@ -9,11 +9,16 @@ class HomeController extends Controller {
     public function index() {
         $categories = $this->productModel->getActiveCategories();
         $products = $this->productModel->getFeaturedProducts(8);
+        $wishlistIds = [];
+        if (isset($_SESSION['user'])) {
+            $wishlistIds = $this->model('WishlistModel')->getProductIdsByUser($_SESSION['user']['id']);
+        }
 
         $this->view('client/home/index', [
             'title' => 'Trang chủ - Cửa Hàng Ví Da Cao Cấp',
             'categories' => $categories,
-            'products' => $products
+            'products' => $products,
+            'wishlistIds' => $wishlistIds
         ]);
     }
 }
