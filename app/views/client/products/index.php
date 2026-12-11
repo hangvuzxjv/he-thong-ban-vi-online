@@ -1,6 +1,9 @@
 <?php require_once APP_ROOT . '/views/client/layouts/header.php'; ?>
 
 <div class="container py-4">
+    <?php if (!empty($notice)): ?>
+        <?php $flashMessage = $notice; $flashType = 'info'; require APP_ROOT . '/views/client/partials/flash_toast.php'; ?>
+    <?php endif; ?>
     <div class="row">
         <div class="col-md-3 mb-4">
             <div class="card border-0 shadow-sm">
