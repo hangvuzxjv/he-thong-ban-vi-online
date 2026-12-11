@@ -4,7 +4,7 @@
     <div class="card border-0 shadow-sm p-4 mb-4">
         <div class="row g-4">
             <div class="col-md-5">
-                <img src="<?= BASE_URL ?>/uploads/products/<?= e($product['thumbnail']) ?>" class="img-fluid rounded border product-detail-image" alt="<?= e($product['name']) ?>" onerror="this.onerror=null;this.src='<?= BASE_URL ?>/assets/client/placeholder.svg'">
+                <img src="<?= BASE_URL ?>/uploads/products/<?= e($product['thumbnail']) ?>" class="img-fluid rounded border product-detail-image" alt="<?= e($product['name']) ?>" loading="lazy" onerror="this.onerror=null;this.src='<?= BASE_URL ?>/assets/client/placeholder.svg'">
             </div>
             <div class="col-md-7">
                 <span class="badge bg-secondary mb-2"><?= e($product['category_name']) ?></span>

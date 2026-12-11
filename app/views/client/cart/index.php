@@ -33,7 +33,7 @@
                                 <tr>
                                     <td>
                                         <div class="d-flex align-items-center gap-2">
-                                            <img src="<?= BASE_URL ?>/uploads/products/<?= e($item['thumbnail']) ?>" alt="<?= e($item['product_name']) ?>" class="rounded border cart-product-image" onerror="this.onerror=null;this.src='<?= BASE_URL ?>/assets/client/placeholder.svg'">
+                                            <img src="<?= BASE_URL ?>/uploads/products/<?= e($item['thumbnail']) ?>" alt="<?= e($item['product_name']) ?>" class="rounded border cart-product-image" loading="lazy" onerror="this.onerror=null;this.src='<?= BASE_URL ?>/assets/client/placeholder.svg'">
                                             <div class="cart-product-copy">
                                                 <div class="fw-bold"><?= e($item['product_name']) ?></div>
                                                 <small class="text-muted">Màu: <?= e($item['color_name']) ?></small>

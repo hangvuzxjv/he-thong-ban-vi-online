@@ -6,13 +6,17 @@
     <title><?= e($title ?? 'Shop Ví Da Thủ Công') ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="<?= BASE_URL ?>/css/theme.css">
     <link rel="stylesheet" href="<?= BASE_URL ?>/assets/client/client.css">
 </head>
 <body>
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm">
+<nav class="navbar navbar-expand-lg navbar-dark site-nav sticky-top shadow-sm">
     <div class="container">
         <a class="navbar-brand fw-bold" href="<?= BASE_URL ?>">
-            <i class="bi bi-wallet2 text-warning me-2"></i>LEATHER WALLET
+            <i class="bi bi-wallet2 text-warning me-2"></i>Thư Vũ Store
         </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Mở menu">
             <span class="navbar-toggler-icon"></span>
@@ -20,7 +24,7 @@
         <div class="collapse navbar-collapse" id="navbarNav">
             <ul class="navbar-nav me-auto">
                 <li class="nav-item"><a class="nav-link" href="<?= BASE_URL ?>">Trang chủ</a></li>
-                <li class="nav-item"><a class="nav-link" href="<?= BASE_URL ?>/product">Bộ sưu tập ví</a></li>
+                <li class="nav-item"><a class="nav-link" href="<?= BASE_URL ?>/product">Bộ sưu tập</a></li>
             </ul>
 
             <form class="d-flex site-search me-lg-3" action="<?= BASE_URL ?>/product" method="GET">

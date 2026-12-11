@@ -1,84 +1,153 @@
-﻿<?php require_once APP_ROOT . '/views/client/layouts/header.php'; ?>
+﻿<?php
+$heroProduct = $products[0] ?? null;
+$heroImage = !empty($heroProduct['thumbnail'])
+    ? BASE_URL . '/uploads/products/' . rawurlencode($heroProduct['thumbnail'])
+    : BASE_URL . '/assets/client/placeholder.svg';
+$categoryProducts = [];
+foreach ($products as $product) {
+    $categoryProducts[(int)$product['category_id']][] = $product;
+}
+require_once APP_ROOT . '/views/client/layouts/header.php';
+?>
 
-<div class="bg-dark text-white py-5 mb-5" style="background: linear-gradient(135deg, #1e1e1e 0%, #3d2b1f 100%);">
-    <div class="container py-4">
-        <div class="row align-items-center">
-            <div class="col-lg-7">
-                <span class="badge bg-warning text-dark mb-2">BỘ SƯU TẬP MỚI 2026</span>
-                <h1 class="display-5 fw-bold mb-3">Tinh Hoa Ví Da Thủ Công Đẳng Cấp</h1>
-                <p class="lead text-light opacity-75 mb-4">Chất liệu da bò thật nguyên tấm, thiết kế tối giản sang trọng. Miễn phí khắc tên laser cá nhân hóa và hộp quà cao cấp.</p>
-                <a href="<?= BASE_URL ?>/product" class="btn btn-warning btn-lg px-4 fw-bold">Khám phá ngay</a>
+<section class="home-hero">
+    <div class="container">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-6 hero-copy">
+                <span class="hero-eyebrow">Da thật · Dấu ấn riêng</span>
+                <h1 class="hero-title">Một chiếc ví, câu chuyện của riêng bạn.</h1>
+                <p class="hero-description mb-4">Ví da bò chọn lọc, hoàn thiện tỉ mỉ và khắc tên miễn phí — món quà tinh tế cho bạn và người thương.</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="<?= BASE_URL ?>/product" class="btn btn-dark btn-lg px-4">Khám phá bộ sưu tập</a>
+                    <a href="#personalization" class="btn btn-outline-dark btn-lg px-4">Khắc tên miễn phí</a>
+                </div>
+            </div>
+            <div class="col-lg-6 hero-visual">
+                <div class="hero-image-frame">
+                    <img src="<?= e($heroImage) ?>" class="hero-image" alt="<?= e($heroProduct['name'] ?? 'Ví da Thư Vũ Store') ?>" loading="lazy" onerror="this.onerror=null;this.src='<?= BASE_URL ?>/assets/client/placeholder.svg'">
+                </div>
             </div>
         </div>
     </div>
-</div>
+</section>
 
 <div class="container">
-    <h4 class="fw-bold mb-3">Danh mục nổi bật</h4>
-    <div class="row g-3 mb-5">
-        <?php foreach ($categories as $cat): ?>
-        <div class="col-md-3 col-6">
-            <a href="<?= BASE_URL ?>/product?cat=<?= e($cat['id']) ?>" class="text-decoration-none">
-                <div class="card border-0 shadow-sm text-center p-3 h-100 product-card">
-                    <h6 class="fw-bold text-dark mb-1"><?= e($cat['name']) ?></h6>
-                    <small class="text-muted"><?= e($cat['description']) ?></small>
-                </div>
-            </a>
+    <section class="promise-strip reveal" aria-label="Cam kết của Thư Vũ Store">
+        <div class="row row-cols-2 row-cols-lg-4 g-1">
+            <div class="col"><div class="promise-item"><i class="bi bi-patch-check"></i><span>Da bò thật</span></div></div>
+            <div class="col"><div class="promise-item"><i class="bi bi-shield-check"></i><span>Bảo hành 12 tháng</span></div></div>
+            <div class="col"><div class="promise-item"><i class="bi bi-arrow-repeat"></i><span>Đổi trả 7 ngày</span></div></div>
+            <div class="col"><div class="promise-item"><i class="bi bi-pen"></i><span>Khắc tên laser miễn phí</span></div></div>
         </div>
-        <?php endforeach; ?>
-    </div>
+    </section>
 
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h4 class="fw-bold mb-0">Mẫu ví mới nhất</h4>
-        <a href="<?= BASE_URL ?>/product" class="btn btn-outline-dark btn-sm">Xem tất cả &rarr;</a>
-    </div>
-
-    <?php if (empty($products)): ?>
-        <div class="empty-state">
-            <div class="empty-state-icon mb-3"><i class="bi bi-wallet2"></i></div>
-            <h5 class="fw-bold">Sản phẩm đang được cập nhật</h5>
-            <p class="text-muted mb-0">Vui lòng quay lại sau để khám phá các mẫu ví mới.</p>
+    <section class="home-section reveal">
+        <div class="section-heading">
+            <span class="section-eyebrow">Chọn phong cách của bạn</span>
+            <h2 class="section-title">Danh mục nổi bật</h2>
         </div>
-    <?php else: ?>
-        <div class="row g-4 product-grid">
-            <?php foreach ($products as $p): ?>
-            <div class="col-lg-3 col-md-4 col-6">
-                <?php $isFavorite = in_array((int)$p['id'], $wishlistIds, true); ?>
-                <div class="card h-100 border-0 shadow-sm product-card position-relative">
-                    <a href="<?= BASE_URL ?>/product/detail/<?= e($p['id']) ?>">
-                        <img src="<?= BASE_URL ?>/uploads/products/<?= e($p['thumbnail']) ?>" class="card-img-top product-card-image" alt="<?= e($p['name']) ?>" onerror="this.onerror=null;this.src='<?= BASE_URL ?>/assets/client/placeholder.svg'">
-                    </a>
-                    <form method="POST" action="<?= BASE_URL ?>/wishlist/toggle/<?= e($p['id']) ?>" class="position-absolute top-0 end-0 m-2">
-                        <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
-                        <input type="hidden" name="return_to" value="<?= e($_SERVER['REQUEST_URI'] ?? BASE_URL) ?>">
-                        <button type="submit" class="btn btn-light rounded-circle shadow-sm" aria-label="<?= $isFavorite ? 'Bỏ khỏi yêu thích' : 'Thêm vào yêu thích' ?>">
-                            <i class="bi <?= $isFavorite ? 'bi-heart-fill text-danger' : 'bi-heart' ?>"></i>
-                        </button>
-                    </form>
-                    <div class="card-body d-flex flex-column">
-                        <small class="text-muted"><?= e($p['category_name']) ?></small>
-                        <h6 class="card-title fw-bold mt-1">
-                            <a href="<?= BASE_URL ?>/product/detail/<?= e($p['id']) ?>" class="text-dark text-decoration-none">
-                                <?= e($p['name']) ?>
-                            </a>
-                        </h6>
-                        <div class="mt-auto pt-2">
-                            <?php if ($p['sale_price']): ?>
-                                <span class="text-danger fw-bold fs-6"><?= number_format($p['sale_price']) ?> đ</span>
-                                <small class="text-decoration-line-through text-muted ms-1"><?= number_format($p['price']) ?> đ</small>
-                            <?php else: ?>
-                                <span class="text-dark fw-bold fs-6"><?= number_format($p['price']) ?> đ</span>
-                            <?php endif; ?>
+        <div class="row g-3">
+            <?php foreach ($categories as $cat): ?>
+                <?php
+                $categoryId = (int)$cat['id'];
+                $categoryItems = $categoryProducts[$categoryId] ?? [];
+                $categoryImage = !empty($categoryItems[0]['thumbnail'])
+                    ? BASE_URL . '/uploads/products/' . rawurlencode($categoryItems[0]['thumbnail'])
+                    : BASE_URL . '/assets/client/placeholder.svg';
+                $hasTotal = isset($cat['product_count']) || isset($cat['products_count']);
+                $categoryCount = (int)($cat['product_count'] ?? $cat['products_count'] ?? count($categoryItems));
+                ?>
+                <div class="col-6 col-lg-3">
+                    <a href="<?= BASE_URL ?>/product?cat=<?= e($cat['id']) ?>" class="category-card">
+                        <div class="category-image-wrap">
+                            <img src="<?= e($categoryImage) ?>" class="category-image" alt="<?= e($cat['name']) ?>" loading="lazy" onerror="this.onerror=null;this.src='<?= BASE_URL ?>/assets/client/placeholder.svg'">
                         </div>
-                    </div>
-                    <div class="card-footer bg-white border-0 pt-0">
-                        <a href="<?= BASE_URL ?>/product/detail/<?= e($p['id']) ?>" class="btn btn-dark btn-sm w-100">Chọn màu & Mua</a>
-                    </div>
+                        <div class="category-copy">
+                            <h3><?= e($cat['name']) ?></h3>
+                            <p><?= e($categoryCount) ?> <?= $hasTotal ? 'sản phẩm' : 'mẫu mới' ?></p>
+                        </div>
+                    </a>
                 </div>
-            </div>
             <?php endforeach; ?>
         </div>
-    <?php endif; ?>
+    </section>
+
+    <section class="home-section reveal">
+        <div class="section-heading d-flex flex-wrap align-items-end justify-content-between gap-3">
+            <div>
+                <span class="section-eyebrow">Vừa lên kệ</span>
+                <h2 class="section-title">Mẫu mới nhất</h2>
+            </div>
+            <a href="<?= BASE_URL ?>/product" class="btn btn-outline-dark">Xem tất cả <i class="bi bi-arrow-right ms-1"></i></a>
+        </div>
+        <?php if (empty($products)): ?>
+            <div class="empty-state">
+                <div class="empty-state-icon mb-3"><i class="bi bi-wallet2"></i></div>
+                <h3 class="h5 fw-bold">Sản phẩm đang được cập nhật</h3>
+                <p class="text-muted mb-0">Vui lòng quay lại sau để khám phá các mẫu ví mới.</p>
+            </div>
+        <?php else: ?>
+            <div class="row g-3 product-grid">
+                <?php foreach ($products as $productCard): ?>
+                    <div class="col-lg-3 col-md-4 col-6">
+                        <?php require APP_ROOT . '/views/client/partials/product-card.php'; ?>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    </section>
+</div>
+
+<section class="customization-section reveal" id="personalization">
+    <div class="container">
+        <div class="section-heading text-center">
+            <span class="section-eyebrow">Đậm dấu ấn cá nhân</span>
+            <h2 class="section-title">Khắc tên cá nhân hóa</h2>
+            <p class="text-muted mt-2 mb-0">Ba bước đơn giản để tạo nên món quà mang dấu ấn riêng.</p>
+        </div>
+        <div class="row g-3 mb-4">
+            <div class="col-md-4"><div class="step-card"><span class="step-number">1</span><h3>Chọn ví</h3><p>Tìm kiểu dáng và màu da bạn yêu thích.</p></div></div>
+            <div class="col-md-4"><div class="step-card"><span class="step-number">2</span><h3>Nhập tên</h3><p>Thêm tên hoặc lời nhắn khi đặt hàng.</p></div></div>
+            <div class="col-md-4"><div class="step-card"><span class="step-number">3</span><h3>Nhận hàng</h3><p>Chúng tôi khắc laser và gửi ví đến bạn.</p></div></div>
+        </div>
+        <div class="text-center"><a href="<?= BASE_URL ?>/product" class="btn btn-dark px-4">Chọn chiếc ví của bạn</a></div>
+    </div>
+</section>
+
+<div class="container">
+    <section class="home-section reveal">
+        <div class="section-heading">
+            <span class="section-eyebrow">Lời nhắn từ khách hàng</span>
+            <h2 class="section-title">Cảm nhận khách hàng</h2>
+        </div>
+        <div class="row g-3">
+            <div class="col-md-4"><article class="testimonial-card"><div class="testimonial-stars" aria-label="5 trên 5 sao">★★★★★</div><p class="testimonial-quote">“Da mềm, đường chỉ đẹp và phần khắc tên rất sắc nét. Món quà sinh nhật thật sự ý nghĩa.”</p><p class="testimonial-name">Minh Anh · Ví gập</p></article></div>
+            <div class="col-md-4"><article class="testimonial-card"><div class="testimonial-stars" aria-label="5 trên 5 sao">★★★★★</div><p class="testimonial-quote">“Đóng gói chỉn chu, màu da ngoài đời đẹp hơn hình. Tư vấn chọn màu cũng rất nhiệt tình.”</p><p class="testimonial-name">Quốc Bảo · Ví dài</p></article></div>
+            <div class="col-md-4"><article class="testimonial-card"><div class="testimonial-stars" aria-label="5 trên 5 sao">★★★★★</div><p class="testimonial-quote">“Ví gọn, cầm chắc tay và dùng hằng ngày rất tiện. Mình thích nhất nét khắc tinh tế.”</p><p class="testimonial-name">Thu Hà · Ví mini</p></article></div>
+        </div>
+    </section>
+
+    <section class="home-section reveal pb-5">
+        <div class="newsletter-panel">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-5">
+                    <span class="section-eyebrow">Ở lại cùng Thư Vũ</span>
+                    <h2 class="section-title">Nhận tin mới & ưu đãi</h2>
+                    <p class="mb-0 mt-2">Đăng ký để cập nhật bộ sưu tập và những câu chuyện về đồ da.</p>
+                </div>
+                <div class="col-lg-7">
+                    <form class="newsletter-form" data-newsletter-form>
+                        <label class="visually-hidden" for="newsletter-email">Địa chỉ email</label>
+                        <div class="input-group">
+                            <input id="newsletter-email" type="email" class="form-control" placeholder="Email của bạn" required>
+                            <button type="submit" class="btn btn-warning px-4">Đăng ký</button>
+                        </div>
+                        <p class="newsletter-status mt-2 mb-0" data-newsletter-status aria-live="polite"></p>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
 </div>
 
 <?php require_once APP_ROOT . '/views/client/layouts/footer.php'; ?>

@@ -18,7 +18,7 @@
                 <div class="col-lg-3 col-md-4 col-6">
                     <div class="card h-100 border-0 shadow-sm product-card">
                         <a href="<?= BASE_URL ?>/product/detail/<?= e($product['id']) ?>">
-                            <img src="<?= BASE_URL ?>/uploads/products/<?= e($product['thumbnail']) ?>" class="card-img-top product-card-image" alt="<?= e($product['name']) ?>" onerror="this.onerror=null;this.src='<?= BASE_URL ?>/assets/client/placeholder.svg'">
+                            <img src="<?= BASE_URL ?>/uploads/products/<?= e($product['thumbnail']) ?>" class="card-img-top product-card-image" alt="<?= e($product['name']) ?>" loading="lazy" onerror="this.onerror=null;this.src='<?= BASE_URL ?>/assets/client/placeholder.svg'">
                         </a>
                         <div class="card-body d-flex flex-column">
                             <small class="text-muted"><?= e($product['category_name']) ?></small>

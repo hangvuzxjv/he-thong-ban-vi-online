@@ -1,0 +1,28 @@
+:root {
+    --tv-ink: #30271f;
+    --tv-ink-soft: #51463c;
+    --tv-muted: #81776d;
+    --tv-page: #fcfaf6;
+    --tv-white: #fffefa;
+    --tv-cream: #f3eee6;
+    --tv-cream-deep: #ebe2d5;
+    --tv-cream-glow: rgba(235, 220, 199, 0.7);
+    --tv-cognac: #8a5839;
+    --tv-cognac-light: #ead9c7;
+    --tv-cognac-muted: #b7a58f;
+    --tv-gold: #c99a52;
+    --tv-gold-deep: #a97936;
+    --tv-sale: #a54b37;
+    --tv-border: #e4dbcf;
+    --tv-border-soft: rgba(48, 39, 31, 0.09);
+    --tv-step-border: rgba(138, 88, 57, 0.15);
+    --tv-dot: rgba(138, 88, 57, 0.2);
+    --tv-gold-soft: rgba(201, 154, 82, 0.2);
+    --tv-button-shadow: 0 0.25rem 0.9rem rgba(48, 39, 31, 0.12);
+    --tv-soft-shadow: 0 0.5rem 1.7rem rgba(48, 39, 31, 0.06);
+    --tv-card-shadow: 0 1rem 2.5rem rgba(48, 39, 31, 0.12);
+    --tv-footer-muted: rgba(255, 254, 250, 0.72);
+    --tv-radius: 1rem;
+    --tv-font-display: "Playfair Display", Georgia, serif;
+    --tv-font-body: "Be Vietnam Pro", Arial, sans-serif;
+}
