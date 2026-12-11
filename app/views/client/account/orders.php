@@ -3,7 +3,7 @@
 <div class="container py-4">
     <h4 class="fw-bold mb-4"><?= e($title) ?></h4>
     <?php if (!empty($notice)): ?>
-        <div class="alert alert-info" role="status"><?= e($notice) ?></div>
+        <?php $flashMessage = $notice; $flashType = 'info'; require APP_ROOT . '/views/client/partials/flash_toast.php'; ?>
     <?php endif; ?>
     <?php if (empty($orders)): ?>
         <div class="empty-state">
