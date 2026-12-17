@@ -143,6 +143,13 @@ body.admin-body {
     font-weight: 700;
 }
 
+.admin-nav-sub-link {
+    min-height: 40px;
+    margin-left: 0.9rem;
+    padding-left: 1rem;
+    font-size: 0.78rem;
+}
+
 .admin-sidebar-bottom {
     margin-top: auto;
     padding-top: 1rem;

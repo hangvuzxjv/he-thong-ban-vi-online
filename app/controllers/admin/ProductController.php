@@ -59,14 +59,30 @@ class ProductController extends Controller {
                 'description' => trim($_POST['description']),
                 'thumbnail' => $thumbnail
             ]);
+            $this->logActivity('product.created', 'product', $productId, null, [
+                'category_id' => $_POST['category_id'],
+                'name' => trim($_POST['name']),
+                'price' => $_POST['price'],
+                'sale_price' => $_POST['sale_price'],
+                'material' => trim($_POST['material']),
+                'dimensions' => trim($_POST['dimensions']),
+                'thumbnail' => $thumbnail,
+                'status' => 1
+            ]);
 
             if (!empty($_POST['color_name'])) {
-                $this->productModel->addVariant(
+                $variantId = $this->productModel->addVariant(
                     $productId,
                     trim($_POST['color_name']),
                     $_POST['color_code'] ?? '#000000',
                     (int)$_POST['stock_quantity']
                 );
+                $this->logActivity('product.variant_added', 'product_variant', $variantId, null, [
+                    'product_id' => $productId,
+                    'color_name' => trim($_POST['color_name']),
+                    'color_code' => $_POST['color_code'] ?? '#000000',
+                    'stock_quantity' => (int)$_POST['stock_quantity']
+                ]);
             }
 
             $this->redirect('admin/product');
@@ -100,7 +116,7 @@ class ProductController extends Controller {
                 return;
             }
 
-            $this->productModel->update($id, [
+            $updatedProduct = [
                 'category_id' => $_POST['category_id'],
                 'name' => trim($_POST['name']),
                 'price' => $_POST['price'],
@@ -109,7 +125,10 @@ class ProductController extends Controller {
                 'dimensions' => trim($_POST['dimensions']),
                 'description' => trim($_POST['description']),
                 'thumbnail' => $thumbnail
-            ]);
+            ];
+            $this->productModel->update($id, $updatedProduct);
+            $updatedAuditValues = array_merge($updatedProduct, ['status' => $product['status']]);
+            $this->logActivity('product.updated', 'product', $id, $this->productAuditValues($product), $this->productAuditValues($updatedAuditValues));
 
             $this->redirect('admin/product');
         }
@@ -123,11 +142,22 @@ class ProductController extends Controller {
 
     public function delete($id) {
         $this->requirePost();
+        $product = $this->productModel->getById($id);
+        if (!$product) {
+            $this->redirect('admin/product');
+        }
+
         if ($this->productModel->hasOrderHistory($id)) {
             $this->productModel->hide($id);
+            $this->logActivity('product.hidden', 'product', $id, [
+                'status' => (int)$product['status']
+            ], [
+                'status' => 0
+            ]);
             $_SESSION['product_notice'] = 'Sản phẩm đã có trong đơn hàng nên đã được ẩn thay vì xóa.';
         } else {
             $this->productModel->delete($id);
+            $this->logActivity('product.deleted', 'product', $id, $this->productAuditValues($product));
             $_SESSION['product_notice'] = 'Đã xóa sản phẩm.';
         }
         $this->redirect('admin/product');
@@ -140,12 +170,18 @@ class ProductController extends Controller {
         }
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $this->productModel->addVariant(
+            $variantId = $this->productModel->addVariant(
                 $productId,
                 trim($_POST['color_name']),
                 $_POST['color_code'],
                 (int)$_POST['stock_quantity']
             );
+            $this->logActivity('product.variant_added', 'product_variant', $variantId, null, [
+                'product_id' => $productId,
+                'color_name' => trim($_POST['color_name']),
+                'color_code' => $_POST['color_code'],
+                'stock_quantity' => (int)$_POST['stock_quantity']
+            ]);
             $this->redirect("admin/product/variants/$productId");
         }
 
@@ -165,10 +201,34 @@ class ProductController extends Controller {
         if ($this->productModel->hasVariantOrderHistory($variantId)) {
             $_SESSION['variant_notice'] = 'Không thể xóa biến thể đã xuất hiện trong đơn hàng.';
         } else {
-            $this->productModel->deleteVariant($variantId);
-            $_SESSION['variant_notice'] = 'Đã xóa biến thể.';
+            $variant = $this->productModel->getVariantById($variantId);
+            if ($variant && (int)$variant['product_id'] === (int)$productId) {
+                $this->productModel->deleteVariant($variantId);
+                $this->logActivity('product.variant_deleted', 'product_variant', $variantId, [
+                    'product_id' => (int)$variant['product_id'],
+                    'color_name' => $variant['color_name'],
+                    'color_code' => $variant['color_code'],
+                    'stock_quantity' => (int)$variant['stock_quantity']
+                ]);
+                $_SESSION['variant_notice'] = 'Đã xóa biến thể.';
+            } else {
+                $_SESSION['variant_notice'] = 'Không tìm thấy biến thể.';
+            }
         }
         $this->redirect("admin/product/variants/$productId");
+    }
+
+    private function productAuditValues($product) {
+        return [
+            'category_id' => $product['category_id'] ?? null,
+            'name' => $product['name'] ?? null,
+            'price' => $product['price'] ?? null,
+            'sale_price' => $product['sale_price'] ?? null,
+            'material' => $product['material'] ?? null,
+            'dimensions' => $product['dimensions'] ?? null,
+            'thumbnail' => $product['thumbnail'] ?? null,
+            'status' => isset($product['status']) ? (int)$product['status'] : null
+        ];
     }
 
     private function uploadImage($file, $default) {

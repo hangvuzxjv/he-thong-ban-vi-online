@@ -37,7 +37,12 @@ class BannerController extends Controller {
             }
 
             $data['image_filename'] = $imageFilename;
-            $this->bannerModel->create($data);
+            $bannerId = $this->bannerModel->create($data);
+            $this->logActivity('banner.created', 'banner', $bannerId, null, [
+                'title' => $data['title'],
+                'image_filename' => $imageFilename,
+                'is_active' => $data['is_active']
+            ]);
             $_SESSION['banner_notice'] = 'Đã thêm banner.';
             $this->redirect('admin/banner');
         }
@@ -67,6 +72,15 @@ class BannerController extends Controller {
 
             $data['image_filename'] = $imageFilename ?? $banner['image_filename'];
             $this->bannerModel->update($id, $data);
+            $this->logActivity('banner.updated', 'banner', $id, [
+                'title' => $banner['title'],
+                'image_filename' => $banner['image_filename'],
+                'is_active' => (int)$banner['is_active']
+            ], [
+                'title' => $data['title'],
+                'image_filename' => $data['image_filename'],
+                'is_active' => $data['is_active']
+            ]);
             if ($imageFilename !== null && !$this->removeImage($banner['image_filename'])) {
                 $_SESSION['banner_notice'] = 'Đã cập nhật banner nhưng không thể xóa ảnh cũ khỏi máy chủ.';
             } else {
@@ -85,7 +99,13 @@ class BannerController extends Controller {
             $this->redirect('admin/banner');
         }
 
+        $banner = $this->bannerModel->getById($id);
         $this->bannerModel->toggleStatus($id);
+        $this->logActivity('banner.status_toggled', 'banner', $id, [
+            'is_active' => (int)$banner['is_active']
+        ], [
+            'is_active' => (int)$banner['is_active'] === 1 ? 0 : 1
+        ]);
         $_SESSION['banner_notice'] = 'Đã cập nhật trạng thái banner.';
         $this->redirect('admin/banner');
     }
@@ -97,9 +117,18 @@ class BannerController extends Controller {
             $this->redirect('admin/banner');
         }
 
-        $_SESSION['banner_notice'] = $this->bannerModel->move($id, $direction)
-            ? 'Đã cập nhật thứ tự banner.'
-            : 'Banner đang ở vị trí đầu hoặc cuối danh sách.';
+        $banner = $this->bannerModel->getById($id);
+        if ($this->bannerModel->move($id, $direction)) {
+            $updatedBanner = $this->bannerModel->getById($id);
+            $this->logActivity('banner.order_changed', 'banner', $id, [
+                'sort_order' => (int)$banner['sort_order']
+            ], [
+                'sort_order' => (int)$updatedBanner['sort_order']
+            ]);
+            $_SESSION['banner_notice'] = 'Đã cập nhật thứ tự banner.';
+        } else {
+            $_SESSION['banner_notice'] = 'Banner đang ở vị trí đầu hoặc cuối danh sách.';
+        }
         $this->redirect('admin/banner');
     }
 
@@ -112,6 +141,12 @@ class BannerController extends Controller {
         }
 
         $this->bannerModel->delete($id);
+        $this->logActivity('banner.deleted', 'banner', $id, [
+            'title' => $banner['title'],
+            'image_filename' => $banner['image_filename'],
+            'is_active' => (int)$banner['is_active'],
+            'sort_order' => (int)$banner['sort_order']
+        ]);
         $_SESSION['banner_notice'] = $this->removeImage($banner['image_filename'])
             ? 'Đã xóa banner.'
             : 'Đã xóa banner nhưng không thể xóa ảnh khỏi máy chủ.';

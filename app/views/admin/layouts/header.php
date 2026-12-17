@@ -9,6 +9,7 @@ $adminNavItems = [
     ['category', 'grid', 'Danh mục'],
     ['product', 'bag', 'Sản phẩm'],
     ['banner', 'images', 'Banner'],
+    ['activity', 'clock-history', 'Nhật ký hệ thống'],
     ['order', 'receipt', 'Đơn hàng'],
     ['coupon', 'ticket-perforated', 'Mã giảm giá'],
     ['user', 'people', 'Người dùng'],
@@ -75,6 +76,15 @@ $adminPageTitle = is_string($title ?? null) ? $title : 'Quản trị';
                         <i class="bi bi-<?= $icon ?>" aria-hidden="true"></i>
                         <span><?= $label ?></span>
                     </a>
+                    <?php if ($section === 'order'): ?>
+                        <?php $isPaymentSettings = $isActive && in_array($adminSegments[2] ?? '', ['paymentSettings', 'savePaymentSettings'], true); ?>
+                        <a class="admin-nav-link admin-nav-sub-link<?= $isPaymentSettings ? ' active' : '' ?>"
+                           href="<?= BASE_URL ?>/admin/order/paymentSettings"
+                           <?= $isPaymentSettings ? 'aria-current="page"' : '' ?>>
+                            <i class="bi bi-credit-card" aria-hidden="true"></i>
+                            <span>Cài đặt thanh toán</span>
+                        </a>
+                    <?php endif; ?>
                 <?php endforeach; ?>
             </div>
 

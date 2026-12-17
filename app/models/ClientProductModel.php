@@ -179,7 +179,8 @@ class ClientProductModel extends Database {
 
     public function addReview($userId, $productId, $rating, $comment) {
         $sql = "INSERT INTO reviews (user_id, product_id, rating, comment) VALUES (?, ?, ?, ?)";
-        return $this->execute($sql, [$userId, $productId, $rating, $comment]);
+        $this->execute($sql, [$userId, $productId, $rating, $comment]);
+        return $this->lastInsertId();
     }
 
     private function attachVariantDetails($products) {
