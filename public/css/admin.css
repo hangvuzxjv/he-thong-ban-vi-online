@@ -386,6 +386,25 @@ body.admin-body {
     color: var(--admin-muted) !important;
 }
 
+.admin-banner-thumb {
+    display: block;
+    border: 1px solid var(--admin-border);
+    object-fit: cover;
+}
+
+.admin-banner-preview {
+    display: block;
+    width: min(100%, 560px);
+    max-height: 300px;
+    border: 1px solid var(--admin-border);
+    object-fit: contain;
+    background: #f6f7f7;
+}
+
+.admin-banner-preview[hidden] {
+    display: none;
+}
+
 @media (max-width: 991.98px) {
     .admin-mobile-header {
         position: relative;

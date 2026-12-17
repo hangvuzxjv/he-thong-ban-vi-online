@@ -1,6 +1,7 @@
 ﻿/app/config/database.php
 /public/uploads/products/*
 !/public/uploads/products/.gitkeep
+/public/uploads/banners/*
 .DS_Store
 Thumbs.db
 .vscode/
