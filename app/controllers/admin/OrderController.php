@@ -14,7 +14,7 @@ class OrderController extends Controller {
             'date_from' => $this->validDate($this->queryString('date_from')),
             'date_to' => $this->validDate($this->queryString('date_to'))
         ];
-        if (!in_array($filters['status'], ['pending', 'confirmed', 'shipping', 'completed', 'cancelled'], true)) {
+        if (!in_array($filters['status'], ['pending', 'confirmed', 'completed', 'cancelled'], true)) {
             $filters['status'] = '';
         }
         if (!in_array($filters['payment_status'], ['unpaid', 'paid', 'refunded'], true)) {
@@ -48,8 +48,11 @@ class OrderController extends Controller {
             $action = $_POST['action'] ?? '';
             try {
                 if ($action === 'update_status') {
-                    if (!$this->orderModel->updateStatus($id, $_POST['status'] ?? '')) {
+                    $transition = $this->orderModel->updateStatus($id, $_POST['status'] ?? '');
+                    if (!$transition) {
                         $error = 'Không thể cập nhật trạng thái đơn hàng.';
+                    } else {
+                        $this->logActivity('order.status_updated', 'order', $id, $transition['old'], $transition['new']);
                     }
                 } elseif ($action === 'confirm_payment' || $action === 'refund_payment') {
                     $noteInput = $_POST['payment_note'] ?? '';
@@ -58,11 +61,12 @@ class OrderController extends Controller {
                     if ($noteLength === false || $noteLength > 2000) {
                         throw new DomainException('Ghi chú thanh toán không được vượt quá 2000 ký tự.');
                     }
-                    $this->orderModel->updatePaymentStatus(
+                    $transition = $this->orderModel->updatePaymentStatus(
                         $id,
                         $action,
                         $note
                     );
+                    $this->logActivity('order.payment_updated', 'order', $id, $transition['old'], $transition['new']);
                 } else {
                     $error = 'Thao tác không hợp lệ.';
                 }
@@ -84,4 +88,15 @@ class OrderController extends Controller {
             'error' => $error
         ]);
     }
+
+    public function paymentSettings() {
+        require_once APP_ROOT . '/controllers/admin/PaymentSettingsController.php';
+        (new PaymentSettingsController())->index();
+    }
+
+    public function savePaymentSettings() {
+        require_once APP_ROOT . '/controllers/admin/PaymentSettingsController.php';
+        (new PaymentSettingsController())->save();
+    }
+
 }

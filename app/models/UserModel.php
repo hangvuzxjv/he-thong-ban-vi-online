@@ -1,5 +1,12 @@
 <?php
 class UserModel extends Database {
+    public function getById($id) {
+        return $this->queryOne(
+            'SELECT id, fullname, role, status FROM users WHERE id = ?',
+            [$id]
+        );
+    }
+
     public function getAll($filters = [], $page = 1, $perPage = 15) {
         $where = ['1 = 1'];
         $params = [];

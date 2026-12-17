@@ -10,7 +10,8 @@ class CategoryModel extends Database {
 
     public function create($name, $slug, $description, $status) {
         $sql = "INSERT INTO categories (name, slug, description, status) VALUES (?, ?, ?, ?)";
-        return $this->execute($sql, [$name, $slug, $description, $status]);
+        $this->execute($sql, [$name, $slug, $description, $status]);
+        return $this->lastInsertId();
     }
 
     public function update($id, $name, $slug, $description, $status) {
