@@ -79,7 +79,11 @@ class ProductController extends Controller {
             $rating = (int)$_POST['rating'];
             $comment = trim($_POST['comment']);
             if ($rating >= 1 && $rating <= 5 && !empty($comment)) {
-                $this->productModel->addReview($_SESSION['user']['id'], $id, $rating, $comment);
+                $reviewId = $this->productModel->addReview($_SESSION['user']['id'], $id, $rating, $comment);
+                $this->logActivity('review.created', 'review', $reviewId, null, [
+                    'product_id' => (int)$id,
+                    'rating' => $rating
+                ]);
                 $this->redirect("product/detail/$id");
             }
         }

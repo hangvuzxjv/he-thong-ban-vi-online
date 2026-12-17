@@ -143,6 +143,13 @@ body.admin-body {
     font-weight: 700;
 }
 
+.admin-nav-sub-link {
+    min-height: 40px;
+    margin-left: 0.9rem;
+    padding-left: 1rem;
+    font-size: 0.78rem;
+}
+
 .admin-sidebar-bottom {
     margin-top: auto;
     padding-top: 1rem;
@@ -384,6 +391,25 @@ body.admin-body {
 
 .admin-content .text-muted {
     color: var(--admin-muted) !important;
+}
+
+.admin-banner-thumb {
+    display: block;
+    border: 1px solid var(--admin-border);
+    object-fit: cover;
+}
+
+.admin-banner-preview {
+    display: block;
+    width: min(100%, 560px);
+    max-height: 300px;
+    border: 1px solid var(--admin-border);
+    object-fit: contain;
+    background: #f6f7f7;
+}
+
+.admin-banner-preview[hidden] {
+    display: none;
 }
 
 @media (max-width: 991.98px) {

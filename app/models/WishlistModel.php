@@ -36,6 +36,13 @@ class WishlistModel extends Database {
         return (int)$row['total'];
     }
 
+    public function isFavoriteForUser($userId, $productId) {
+        return (bool)$this->queryOne(
+            'SELECT 1 FROM wishlist WHERE user_id = ? AND product_id = ?',
+            [$userId, $productId]
+        );
+    }
+
     public function toggleForUser($userId, $productId) {
         $this->conn->beginTransaction();
         try {

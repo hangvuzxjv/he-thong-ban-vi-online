@@ -1,0 +1,58 @@
+.store-banner-section {
+    background: #23282b;
+}
+
+.store-banner-carousel {
+    width: 100%;
+    overflow: hidden;
+}
+
+.store-banner-slide {
+    position: relative;
+    display: block;
+    height: clamp(300px, 42vw, 620px);
+    overflow: hidden;
+}
+
+.store-banner-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.store-banner-carousel .carousel-indicators {
+    z-index: 3;
+    margin-bottom: 1.25rem;
+}
+
+.store-banner-carousel .carousel-indicators [data-bs-target] {
+    width: 30px;
+    height: 3px;
+    border: 0;
+    background-color: #ffffff;
+    opacity: 0.55;
+}
+
+.store-banner-carousel .carousel-indicators .active {
+    background-color: #d9412e;
+    opacity: 1;
+}
+
+.store-banner-carousel .carousel-control-prev,
+.store-banner-carousel .carousel-control-next {
+    z-index: 3;
+    width: 8%;
+}
+
+@media (max-width: 575.98px) {
+    .store-banner-slide {
+        height: 360px;
+    }
+
+    .store-banner-carousel .carousel-control-prev,
+    .store-banner-carousel .carousel-control-next {
+        width: 12%;
+    }
+}

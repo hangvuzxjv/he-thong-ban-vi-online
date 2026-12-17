@@ -17,8 +17,7 @@
         $statusMap = [
             'pending' => ['Chờ xác nhận', 'bg-warning text-dark'],
             'confirmed' => ['Đã xác nhận', 'bg-info text-dark'],
-            'shipping' => ['Đang giao hàng', 'bg-primary'],
-            'completed' => ['Đã giao', 'bg-success'],
+            'completed' => ['Hoàn tất', 'bg-success'],
             'cancelled' => ['Đã hủy', 'bg-danger']
         ];
         $paymentStatusMap = [
@@ -45,20 +44,34 @@
             </div>
             <div class="card-body">
                 <div class="mb-3 small">
-                    <div>Phương thức: <strong><?= $o['payment_method'] === 'BANKING' ? 'Chuyển khoản' : 'COD' ?></strong></div>
+                    <?php
+                    $paymentMethodLabels = [
+                        'COD' => 'COD',
+                        'BANKING' => 'Chuyển khoản (đơn cũ)',
+                        'QR_PAY' => 'QR Pay',
+                        'VNPAY' => 'VNPay'
+                    ];
+                    ?>
+                    <div>Phương thức: <strong><?= e($paymentMethodLabels[$o['payment_method']] ?? $o['payment_method']) ?></strong></div>
                     <div>Thanh toán: <span class="badge <?= e($paymentStatus[1]) ?>"><?= e($paymentStatus[0]) ?></span></div>
                 </div>
-                <?php if ($o['payment_method'] === 'BANKING' && $o['payment_status'] === 'unpaid'): ?>
-                    <?php if (!empty($bankTransferDetails['account_number'])): ?>
+                <?php if ($o['status'] === 'cancelled' && $o['payment_status'] === 'paid'): ?>
+                    <div class="alert alert-warning small" role="status">Đơn hàng đã hủy nhưng thanh toán đã được ghi nhận. Vui lòng liên hệ cửa hàng để được hỗ trợ hoàn tiền.</div>
+                <?php endif; ?>
+                <?php if (in_array($o['payment_method'], ['QR_PAY', 'BANKING'], true) && $o['payment_status'] === 'unpaid'): ?>
+                    <?php if (!empty($paymentSettings['account_number']) || !empty($bankTransferDetails['account_number'])): ?>
                         <div class="alert alert-info small" role="status">
-                            <strong>Hướng dẫn chuyển khoản</strong>
-                            <?php if (!empty($bankTransferDetails['bank_name'])): ?>
-                                <div>Ngân hàng: <?= e($bankTransferDetails['bank_name']) ?></div>
+                            <strong>Hướng dẫn chuyển khoản<?= $o['payment_method'] === 'QR_PAY' ? ' QR Pay' : '' ?></strong>
+                            <?php if ($o['payment_method'] === 'QR_PAY' && !empty($paymentSettings['image_filename'])): ?>
+                                <div class="my-2"><img src="<?= BASE_URL ?>/uploads/payment/qr/<?= e($paymentSettings['image_filename']) ?>" alt="Mã QR thanh toán TV Store" class="img-thumbnail" style="max-width: 220px; max-height: 220px;"></div>
                             <?php endif; ?>
-                            <?php if (!empty($bankTransferDetails['account_name'])): ?>
-                                <div>Chủ tài khoản: <?= e($bankTransferDetails['account_name']) ?></div>
+                            <?php if (!empty($paymentSettings['bank_name']) || !empty($bankTransferDetails['bank_name'])): ?>
+                                <div>Ngân hàng: <?= e($paymentSettings['bank_name'] ?: $bankTransferDetails['bank_name']) ?></div>
                             <?php endif; ?>
-                            <div>Số tài khoản: <?= e($bankTransferDetails['account_number']) ?></div>
+                            <?php if (!empty($paymentSettings['account_name']) || !empty($bankTransferDetails['account_name'])): ?>
+                                <div>Chủ tài khoản: <?= e($paymentSettings['account_name'] ?: $bankTransferDetails['account_name']) ?></div>
+                            <?php endif; ?>
+                            <div>Số tài khoản: <?= e($paymentSettings['account_number'] ?: $bankTransferDetails['account_number']) ?></div>
                             <div>Số tiền: <?= number_format($o['total_money']) ?> đ</div>
                             <div>Nội dung chuyển khoản: <strong><?= e($o['id']) ?></strong></div>
                         </div>
@@ -67,6 +80,16 @@
                             Thông tin tài khoản nhận chuyển khoản chưa được cấu hình. Vui lòng liên hệ cửa hàng.
                         </div>
                     <?php endif; ?>
+                <?php endif; ?>
+                <?php if ($o['payment_method'] === 'VNPAY' && $o['payment_status'] === 'unpaid'
+                    && in_array($o['status'], ['pending', 'confirmed'], true)): ?>
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 my-2">
+                        <span class="small text-muted">Thanh toán VNPay chưa hoàn tất.</span>
+                        <form method="POST" action="<?= BASE_URL ?>/payment/retry/<?= e($o['id']) ?>">
+                            <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                            <button type="submit" class="btn btn-sm btn-outline-primary">Thanh toán lại</button>
+                        </form>
+                    </div>
                 <?php endif; ?>
                 <?php foreach ($o['items'] as $item): ?>
                     <div class="d-flex justify-content-between border-bottom py-2 small">

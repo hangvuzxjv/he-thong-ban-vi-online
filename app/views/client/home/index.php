@@ -3,6 +3,7 @@ $heroProduct = $products[0] ?? null;
 $heroImage = !empty($heroProduct['thumbnail'])
     ? BASE_URL . '/uploads/products/' . rawurlencode($heroProduct['thumbnail'])
     : BASE_URL . '/assets/client/placeholder.svg';
+$banners = is_array($banners ?? null) ? $banners : [];
 $productsByCategory = [];
 foreach ($products as $product) {
     $productsByCategory[(int)$product['category_id']][] = $product;
@@ -10,6 +11,55 @@ foreach ($products as $product) {
 require_once APP_ROOT . '/views/client/layouts/header.php';
 ?>
 
+<?php if (!empty($banners)): ?>
+    <section class="store-banner-section" aria-label="Banner cửa hàng">
+        <div
+            id="storeBannerCarousel"
+            class="carousel slide store-banner-carousel"
+            <?php if (count($banners) > 1): ?>
+                data-bs-ride="carousel"
+                data-bs-interval="6000"
+                data-bs-pause="hover"
+            <?php endif; ?>>
+            <?php if (count($banners) > 1): ?>
+                <div class="carousel-indicators">
+                    <?php foreach ($banners as $index => $banner): ?>
+                        <button
+                            type="button"
+                            data-bs-target="#storeBannerCarousel"
+                            data-bs-slide-to="<?= e($index) ?>"
+                            class="<?= $index === 0 ? 'active' : '' ?>"
+                            aria-label="Chuyển đến banner <?= e($index + 1) ?>"
+                            <?= $index === 0 ? 'aria-current="true"' : '' ?>></button>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+
+            <div class="carousel-inner">
+                <?php foreach ($banners as $index => $banner): ?>
+                    <div class="carousel-item <?= $index === 0 ? 'active' : '' ?>">
+                        <div class="store-banner-slide">
+                            <img
+                                src="<?= e(BASE_URL . '/uploads/banners/' . rawurlencode($banner['image_filename'])) ?>"
+                                alt="<?= e($banner['title']) ?>"
+                                class="store-banner-image"
+                                <?= $index === 0 ? 'fetchpriority="high"' : 'loading="lazy"' ?>>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+
+            <?php if (count($banners) > 1): ?>
+                <button class="carousel-control-prev" type="button" data-bs-target="#storeBannerCarousel" data-bs-slide="prev" aria-label="Banner trước">
+                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#storeBannerCarousel" data-bs-slide="next" aria-label="Banner tiếp theo">
+                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                </button>
+            <?php endif; ?>
+        </div>
+    </section>
+<?php else: ?>
 <section class="store-hero">
     <div class="container">
         <div class="row align-items-center g-4 g-lg-5">
@@ -31,6 +81,7 @@ require_once APP_ROOT . '/views/client/layouts/header.php';
         </div>
     </div>
 </section>
+<?php endif; ?>
 
 <div class="container">
     <section class="store-promises reveal-on-scroll" aria-label="Cam kết của TV Store">

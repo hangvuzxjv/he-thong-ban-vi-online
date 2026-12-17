@@ -11,6 +11,15 @@ class WishlistController extends Controller {
             $_SESSION['user']['id'],
             (int)$productId
         );
+        if ($result !== null) {
+            $this->logActivity(
+                $result ? 'wishlist.item_added' : 'wishlist.item_removed',
+                'wishlist_item',
+                $_SESSION['user']['id'] . ':' . (int)$productId,
+                ['active' => !$result],
+                ['product_id' => (int)$productId, 'active' => $result]
+            );
+        }
         $_SESSION['user']['wishlist_count'] = $wishlistModel->countActiveByUser($_SESSION['user']['id']);
         $_SESSION['wishlist_notice'] = $result === null
             ? 'Sản phẩm hiện không còn được bán.'
@@ -25,7 +34,17 @@ class WishlistController extends Controller {
         }
 
         $wishlistModel = $this->model('WishlistModel');
+        $wasFavorite = $wishlistModel->isFavoriteForUser($_SESSION['user']['id'], (int)$productId);
         $wishlistModel->removeForUser($_SESSION['user']['id'], (int)$productId);
+        if ($wasFavorite) {
+            $this->logActivity('wishlist.item_removed', 'wishlist_item', $_SESSION['user']['id'] . ':' . (int)$productId, [
+                'product_id' => (int)$productId,
+                'active' => true
+            ], [
+                'product_id' => (int)$productId,
+                'active' => false
+            ]);
+        }
         $_SESSION['user']['wishlist_count'] = $wishlistModel->countActiveByUser($_SESSION['user']['id']);
         $_SESSION['wishlist_notice'] = 'Đã xóa khỏi danh sách yêu thích.';
         $this->redirect('account/wishlist');

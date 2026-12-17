@@ -15,8 +15,7 @@
                     <option value="">Tất cả</option>
                     <option value="pending" <?= $filters['status'] === 'pending' ? 'selected' : '' ?>>Chờ xác nhận</option>
                     <option value="confirmed" <?= $filters['status'] === 'confirmed' ? 'selected' : '' ?>>Đã xác nhận</option>
-                    <option value="shipping" <?= $filters['status'] === 'shipping' ? 'selected' : '' ?>>Đang giao</option>
-                    <option value="completed" <?= $filters['status'] === 'completed' ? 'selected' : '' ?>>Đã giao</option>
+                    <option value="completed" <?= $filters['status'] === 'completed' ? 'selected' : '' ?>>Hoàn tất</option>
                     <option value="cancelled" <?= $filters['status'] === 'cancelled' ? 'selected' : '' ?>>Đã hủy</option>
                 </select>
             </div>
@@ -68,8 +67,7 @@
                 $statusLabels = [
                     'pending' => ['Chờ xác nhận', 'bg-warning text-dark'],
                     'confirmed' => ['Đã xác nhận', 'bg-info text-dark'],
-                    'shipping' => ['Đang giao', 'bg-primary'],
-                    'completed' => ['Đã giao', 'bg-success'],
+                    'completed' => ['Hoàn tất', 'bg-success'],
                     'cancelled' => ['Đã hủy', 'bg-danger']
                 ];
                 $paymentStatusLabels = [
@@ -92,7 +90,17 @@
                     <td><?= e($o['phone']) ?></td>
                     <td class="text-danger fw-bold"><?= number_format($o['total_money']) ?> đ</td>
                     <td>
-                        <div><?= $o['payment_method'] === 'BANKING' ? 'Chuyển khoản' : 'COD' ?></div>
+                        <div>
+                            <?php
+                            $methodLabels = [
+                                'COD' => 'COD',
+                                'BANKING' => 'Chuyển khoản (cũ)',
+                                'QR_PAY' => 'QR Pay',
+                                'VNPAY' => 'VNPay'
+                            ];
+                            ?>
+                            <?= e($methodLabels[$o['payment_method']] ?? $o['payment_method']) ?>
+                        </div>
                         <span class="badge <?= e($paymentStatus[1]) ?>"><?= e($paymentStatus[0]) ?></span>
                     </td>
                     <td><span class="badge <?= $st[1] ?>"><?= $st[0] ?></span></td>
