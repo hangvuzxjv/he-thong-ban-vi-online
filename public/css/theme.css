@@ -1,26 +1,30 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap');
+
 :root {
-    --tv-cream: #FAF7F2;
-    --tv-ink: #1C1917;
-    --tv-cognac: #A8582C;
-    --tv-border: #E7DFD3;
-    --tv-brass: #C9A24B;
-    --tv-radius: 14px;
-    --tv-shadow: 0 12px 32px rgba(28, 25, 23, 0.08);
+    --tv-cream: #ffffff;
+    --tv-ink: #222222;
+    --tv-cognac: #23282b;
+    --tv-border: #e5e5e5;
+    --tv-brass: #c9a24b;
+    --tv-radius: 0;
+    --tv-shadow: none;
 
     --client-ink: var(--tv-ink);
-    --client-muted: #6C625A;
-    --client-surface: #fff;
+    --client-muted: #777777;
+    --client-surface: #ffffff;
     --client-border: var(--tv-border);
     --client-accent: var(--tv-cognac);
     --bs-body-bg: var(--tv-cream);
     --bs-body-color: var(--tv-ink);
     --bs-primary: var(--tv-cognac);
-    --bs-primary-rgb: 168, 88, 44;
-    --bs-warning: var(--tv-cognac);
-    --bs-warning-rgb: 168, 88, 44;
+    --bs-primary-rgb: 35, 40, 43;
+    --bs-warning: #23282b;
+    --bs-warning-rgb: 35, 40, 43;
     --bs-border-color: var(--tv-border);
     --bs-link-color: var(--tv-cognac);
-    --bs-link-hover-color: #82401f;
+    --bs-link-hover-color: #222222;
+    --bs-danger: #d9412e;
+    --bs-danger-rgb: 217, 65, 46;
 }
 
 html {
@@ -30,7 +34,7 @@ html {
 body {
     background: var(--tv-cream);
     color: var(--tv-ink);
-    font-family: "Be Vietnam Pro", sans-serif;
+    font-family: "Montserrat", sans-serif;
 }
 
 h1,
@@ -38,7 +42,7 @@ h2,
 h3,
 .navbar-brand,
 .brand-wordmark {
-    font-family: "Playfair Display", Georgia, serif;
+    font-family: "Montserrat", sans-serif;
 }
 
 a {
@@ -50,31 +54,44 @@ a {
     top: 0;
     z-index: 1030;
     background: var(--tv-cream);
-    transition: box-shadow 0.2s ease;
+    transition: none;
 }
 
 .site-header.is-scrolled {
-    box-shadow: var(--tv-shadow);
+    box-shadow: none;
 }
 
 .store-announcement {
     min-height: 31px;
     padding: 0.35rem 1rem;
-    background: var(--tv-ink);
-    color: var(--tv-cream);
+    background: #23282b;
+    color: #ffffff;
     font-size: 0.72rem;
     letter-spacing: 0.035em;
     text-align: center;
 }
 
-.store-announcement .bi {
-    color: var(--tv-brass);
+.announcement-inner {
+    min-height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.announcement-inner a {
+    color: #fff;
+    text-decoration: none;
+}
+
+.announcement-inner .bi {
+    color: #ffffff;
 }
 
 .site-navbar {
     min-height: 76px;
     padding-block: 0.7rem;
-    background: var(--tv-cream);
+    background: #ffffff;
     border-bottom: 1px solid var(--tv-border);
 }
 
@@ -97,23 +114,23 @@ a {
 
 .brand-mark {
     display: grid;
-    width: 42px;
-    height: 42px;
+    width: 68px;
+    height: 48px;
     place-items: center;
-    color: var(--tv-cognac);
+    color: #23282b;
 }
 
 .brand-mark svg {
     display: block;
-    width: 42px;
-    height: 42px;
+    width: 68px;
+    height: 48px;
 }
 
 .brand-copy {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 0.18rem;
+    gap: 0.12rem;
 }
 
 .brand-wordmark {
@@ -123,16 +140,15 @@ a {
 }
 
 .brand-store {
-    color: var(--tv-cognac);
-    font-family: "Be Vietnam Pro", sans-serif;
-    font-size: 0.58rem;
-    font-weight: 700;
-    letter-spacing: 0.25em;
+    color: #23282b;
+    font-family: "Montserrat", sans-serif;
+    font-size: 1.08rem;
+    letter-spacing: 0.34em;
 }
 
 .brand-tagline-header {
-    color: #766B61;
-    font-family: "Be Vietnam Pro", sans-serif;
+    color: #777777;
+    font-family: "Montserrat", sans-serif;
     font-size: 0.58rem;
     font-weight: 400;
     letter-spacing: 0.01em;
@@ -155,11 +171,11 @@ a {
 
 .site-navbar .nav-link:hover,
 .site-navbar .nav-link:focus {
-    color: var(--tv-cognac);
+    color: #23282b;
 }
 
 .site-search {
-    width: min(100%, 320px);
+    width: min(100%, 330px);
     margin-left: auto;
 }
 
@@ -191,9 +207,9 @@ a {
     height: 19px;
     padding-inline: 0.28rem;
     place-items: center;
-    border: 1px solid var(--tv-brass);
-    border-radius: 999px;
-    background: var(--tv-ink);
+    border: 1px solid #23282b;
+    border-radius: 0;
+    background: #23282b;
     color: #fff;
     font-size: 0.68rem;
     line-height: 1;
@@ -204,20 +220,20 @@ a {
     margin-top: 0.7rem;
     padding: 0.45rem;
     border: 1px solid var(--tv-border);
-    border-radius: var(--tv-radius);
-    box-shadow: var(--tv-shadow);
+    border-radius: 0;
+    box-shadow: none;
 }
 
 .account-menu .dropdown-item {
     padding: 0.55rem 0.7rem;
-    border-radius: 9px;
+    border-radius: 0;
     color: var(--tv-ink);
 }
 
 .account-menu .dropdown-item:hover,
 .account-menu .dropdown-item:focus {
-    background: #F1EAE0;
-    color: var(--tv-cognac);
+    background: #f4f4f4;
+    color: #23282b;
 }
 
 .navbar-toggler {
@@ -226,7 +242,7 @@ a {
 }
 
 .navbar-toggler:focus {
-    box-shadow: 0 0 0 0.2rem rgba(168, 88, 44, 0.16);
+    box-shadow: none;
 }
 
 .btn {
@@ -240,11 +256,11 @@ a {
     --bs-btn-bg: var(--tv-cognac);
     --bs-btn-border-color: var(--tv-cognac);
     --bs-btn-hover-color: #fff;
-    --bs-btn-hover-bg: #88441f;
-    --bs-btn-hover-border-color: #88441f;
+    --bs-btn-hover-bg: #171b1d;
+    --bs-btn-hover-border-color: #171b1d;
     --bs-btn-active-color: #fff;
-    --bs-btn-active-bg: #753817;
-    --bs-btn-active-border-color: #753817;
+    --bs-btn-active-bg: #171b1d;
+    --bs-btn-active-border-color: #171b1d;
     --bs-btn-disabled-color: #fff;
     --bs-btn-disabled-bg: var(--tv-cognac);
     --bs-btn-disabled-border-color: var(--tv-cognac);
@@ -266,31 +282,31 @@ a {
 .btn-dark {
     --bs-btn-bg: var(--tv-ink);
     --bs-btn-border-color: var(--tv-ink);
-    --bs-btn-hover-bg: #39322e;
-    --bs-btn-hover-border-color: #39322e;
+    --bs-btn-hover-bg: #171b1d;
+    --bs-btn-hover-border-color: #171b1d;
 }
 
 .btn-light {
     --bs-btn-bg: #fff;
     --bs-btn-border-color: var(--tv-border);
-    --bs-btn-hover-bg: #F1EAE0;
+    --bs-btn-hover-bg: #f4f4f4;
     --bs-btn-hover-border-color: var(--tv-border);
     --bs-btn-color: var(--tv-ink);
 }
 
 .text-warning,
 .link-warning {
-    color: var(--tv-cognac) !important;
+    color: #23282b !important;
 }
 
 .bg-warning,
 .badge.bg-warning {
-    background-color: #F1E5D6 !important;
-    color: #6C3A20 !important;
+    background-color: #f4f4f4 !important;
+    color: #222222 !important;
 }
 
 .border-warning {
-    border-color: var(--tv-brass) !important;
+    border-color: #23282b !important;
 }
 
 .badge.bg-primary,
@@ -300,26 +316,26 @@ a {
 
 .badge.bg-info,
 .text-bg-info {
-    background-color: #F1E5D6 !important;
-    color: #6C3A20 !important;
+    background-color: #f4f4f4 !important;
+    color: #222222 !important;
 }
 
 .badge.bg-success,
 .text-bg-success {
-    background-color: #E7EBDD !important;
-    color: #435237 !important;
+    background-color: #f4f4f4 !important;
+    color: #222222 !important;
 }
 
 .badge.bg-danger,
 .text-bg-danger {
-    background-color: #F2E2DC !important;
-    color: #7A382A !important;
+    background-color: #d9412e !important;
+    color: #ffffff !important;
 }
 
 .badge.bg-secondary,
 .text-bg-secondary {
-    background-color: #EAE5DE !important;
-    color: #514840 !important;
+    background-color: #e5e5e5 !important;
+    color: #222222 !important;
 }
 
 .form-control,
@@ -331,7 +347,7 @@ a {
 .form-control:focus,
 .form-select:focus {
     border-color: var(--tv-cognac);
-    box-shadow: 0 0 0 0.2rem rgba(168, 88, 44, 0.14);
+    box-shadow: none;
 }
 
 .card,
@@ -342,96 +358,127 @@ a {
 
 .card.shadow-sm,
 .product-card:hover {
-    box-shadow: var(--tv-shadow) !important;
+    box-shadow: none !important;
 }
 
 .alert {
     border: 1px solid var(--tv-border);
     border-left: 4px solid var(--tv-cognac);
-    border-radius: 12px;
-    background: #fff;
+    border-radius: 0;
+    background: #ffffff;
     color: var(--tv-ink);
 }
 
 .alert-info,
 .alert-warning {
     border-left-color: var(--tv-brass);
-    background: #F4EEE2;
-    color: #5A462A;
+    background: #f4f4f4;
+    color: #222222;
 }
 
 .alert-success {
-    border-left-color: #6C7D55;
-    background: #EEF1E8;
-    color: #39462D;
+    border-left-color: #777777;
+    background: #f4f4f4;
+    color: #222222;
 }
 
 .alert-danger {
-    border-left-color: #A34737;
-    background: #F6ECE8;
-    color: #71362D;
+    border-left-color: #d9412e;
+    background: #f4f4f4;
+    color: #222222;
 }
 
 .site-footer {
     margin-top: 4rem;
     padding: 3.25rem 0 1.25rem;
-    background: var(--tv-ink);
-    color: var(--tv-cream);
+    background: #ffffff;
+    color: #222222;
 }
 
 .footer-brand {
-    color: #fff;
-    font-family: "Playfair Display", Georgia, serif;
-    font-size: 1.35rem;
-}
-
-.footer-tagline {
-    color: var(--tv-brass);
-    font-size: 0.86rem;
-    letter-spacing: 0.04em;
-}
-
-.site-footer h2,
-.site-footer h3 {
-    margin-bottom: 1rem;
-    color: #fff;
-    font-family: "Playfair Display", Georgia, serif;
-    font-size: 0.83rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-}
-
-.site-footer p,
-.site-footer li {
-    color: rgba(250, 247, 242, 0.7);
-    font-size: 0.88rem;
-    line-height: 1.8;
-}
-
-.site-footer ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.site-footer a {
-    color: rgba(250, 247, 242, 0.76);
+    display: inline-flex;
+    align-items: center;
+    color: #222222;
     text-decoration: none;
-    transition: color 0.18s ease, padding-left 0.18s ease;
 }
 
-.site-footer a:hover {
-    padding-left: 3px;
-    color: #fff;
+.footer-brand-wordmark {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.55rem;
+    line-height: 1;
 }
 
-.footer-bottom {
-    margin-top: 2rem;
-    padding-top: 1rem;
-    border-top: 1px solid rgba(250, 247, 242, 0.14);
-    color: rgba(250, 247, 242, 0.55);
-    font-size: 0.78rem;
+.footer-brand strong {
+    display: inline;
+    font-family: "Montserrat", sans-serif;
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.06em;
+    line-height: 1;
+}
+
+.footer-brand small {
+    display: inline;
+    margin: 0;
+    color: #777777;
+    font-size: 0.68rem;
+    letter-spacing: 0.28em;
+}
+
+.footer-description {
+    max-width: 360px;
+}
+
+.footer-socials {
+    display: flex;
+    gap: 0.65rem;
+    margin-top: 1.15rem;
+}
+
+.footer-socials a {
+    display: grid;
+    width: 36px;
+    height: 36px;
+    place-items: center;
+    border: 1px solid #e5e5e5;
+    border-radius: 0;
+}
+
+.footer-newsletter {
+    display: flex;
+    max-width: 320px;
+    height: 44px;
+    overflow: hidden;
+    border: 1px solid #e5e5e5;
+    border-radius: 0;
+}
+
+.footer-newsletter input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    padding: 0 0.9rem;
+    background: transparent;
+    color: #222222;
+}
+
+.footer-newsletter input::placeholder {
+    color: #777777;
+}
+
+.footer-newsletter button {
+    width: 44px;
+    flex: 0 0 44px;
+    border: 0;
+    border-radius: 0;
+    background: #23282b;
+    color: #ffffff;
+}
+
+.footer-contact li {
+    line-height: 1.7;
 }
 
 .client-toast-container {
@@ -443,23 +490,63 @@ a {
 .client-flash-toast {
     border: 1px solid var(--tv-border);
     border-left: 4px solid var(--tv-cognac);
-    border-radius: 12px;
-    background: #fff;
-    box-shadow: var(--tv-shadow);
+    border-radius: 0;
+    background: #ffffff;
+    box-shadow: none;
     color: var(--tv-ink);
 }
 
 .client-flash-toast.toast-success {
-    border-left-color: #6C7D55;
+    border-left-color: #777777;
 }
 
 .client-flash-toast.toast-warning,
 .client-flash-toast.toast-info {
-    border-left-color: var(--tv-brass);
+    border-left-color: #777777;
 }
 
 .client-flash-toast.toast-danger {
-    border-left-color: #A34737;
+    border-left-color: #d9412e;
+}
+
+.footer-main h2 {
+    margin-bottom: 1rem;
+    color: #222222;
+    font-family: "Montserrat", sans-serif;
+    font-size: 0.83rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.site-footer p,
+.site-footer li {
+    color: #777777;
+    font-size: 0.88rem;
+    line-height: 1.8;
+}
+
+.site-footer ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.site-footer a {
+    color: #222222;
+    text-decoration: none;
+}
+
+.site-footer a:hover {
+    color: #23282b;
+}
+
+.footer-bottom {
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid #e5e5e5;
+    color: #777777;
+    font-size: 0.78rem;
 }
 
 @media (max-width: 991.98px) {
@@ -468,6 +555,7 @@ a {
     }
 
     .site-navbar .navbar-collapse {
+        background: #ffffff;
         padding: 1rem 0 0.35rem;
     }
 
@@ -490,6 +578,11 @@ a {
         gap: 0.5rem;
         padding-top: 0.5rem;
     }
+
+    .site-account-links {
+        border-top: 1px solid #e5e5e5;
+        margin-top: 0.25rem;
+    }
 }
 
 @media (max-width: 575.98px) {
@@ -497,14 +590,32 @@ a {
         min-height: 66px;
     }
 
-    .brand-mark,
-    .brand-mark svg {
-        width: 36px;
-        height: 36px;
+    .announcement-inner {
+        justify-content: center;
+        text-align: center;
     }
 
-    .brand-wordmark {
-        font-size: 1.18rem;
+    .announcement-inner a {
+        display: none;
+    }
+
+    .brand-mark,
+    .brand-mark svg {
+        width: 58px;
+        height: 42px;
+    }
+
+    .brand-store {
+        font-size: 0.9rem;
+    }
+
+    .brand-tagline-header {
+        font-size: 0.55rem;
+    }
+
+    .site-account-link span,
+    .site-cart-link span:not(.site-cart-count) {
+        display: none;
     }
 
     .store-announcement {
@@ -527,4 +638,42 @@ a {
     *::after {
         transition-duration: 0.01ms !important;
     }
+}
+
+*,
+*::before,
+*::after {
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+body,
+body *:not(.bi) {
+    font-family: "Montserrat", sans-serif !important;
+}
+
+.site-navbar .nav-link,
+.site-main-menu .nav-link,
+.category-menu .dropdown-item {
+    text-transform: uppercase;
+}
+
+.site-footer {
+    background: #ffffff;
+    color: #222222;
+}
+
+.site-footer a[href^="tel:"] {
+    color: #f4695f !important;
+}
+
+.site-navbar {
+    background: #ffffff;
+}
+
+.brand-mark svg path:nth-of-type(2),
+.footer-logo-mark svg path:nth-of-type(2),
+.brand-mark svg circle {
+    stroke: #23282b !important;
+    fill: #23282b !important;
 }

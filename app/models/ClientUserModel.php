@@ -32,6 +32,10 @@ class ClientUserModel extends Database {
                 $this->conn->rollBack();
                 return false;
             }
+            if (password_verify($newPassword, $user['password'])) {
+                $this->conn->rollBack();
+                return 'same_password';
+            }
 
             $passwordHash = password_hash($newPassword, PASSWORD_DEFAULT);
             $this->execute("UPDATE users SET password = ? WHERE id = ?", [$passwordHash, $userId]);

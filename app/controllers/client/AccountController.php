@@ -100,15 +100,20 @@ class AccountController extends Controller {
                 $error = 'Mật khẩu mới phải có ít nhất 6 ký tự.';
             } elseif ($newPassword !== $confirmPassword) {
                 $error = 'Mật khẩu nhập lại không khớp.';
-            } elseif (!$this->userModel->changePassword(
-                $_SESSION['user']['id'],
-                $currentPassword,
-                $newPassword
-            )) {
-                $error = 'Mật khẩu hiện tại không chính xác.';
             } else {
-                $_SESSION['password_success'] = 'Đổi mật khẩu thành công.';
-                $this->redirect('account/password');
+                $passwordChangeResult = $this->userModel->changePassword(
+                    $_SESSION['user']['id'],
+                    $currentPassword,
+                    $newPassword
+                );
+                if ($passwordChangeResult === 'same_password') {
+                    $error = 'Mật khẩu mới không được trùng với mật khẩu hiện tại.';
+                } elseif (!$passwordChangeResult) {
+                    $error = 'Mật khẩu hiện tại không chính xác.';
+                } else {
+                    $_SESSION['password_success'] = 'Đổi mật khẩu thành công.';
+                    $this->redirect('account/password');
+                }
             }
         }
 
