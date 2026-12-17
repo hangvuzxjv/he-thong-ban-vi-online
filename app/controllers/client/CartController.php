@@ -61,9 +61,10 @@ class CartController extends Controller {
     }
 
     public function add() {
+        $addedToCart = false;
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $variantId = (int)$_POST['variant_id'];
-            $quantity = max(1, (int)$_POST['quantity']);
+            $variantId = (int)($_POST['variant_id'] ?? 0);
+            $quantity = max(1, (int)($_POST['quantity'] ?? 1));
             $customNote = trim($_POST['custom_note'] ?? '');
 
             $variant = $this->orderModel->getVariantInfo($variantId);
@@ -92,9 +93,13 @@ class CartController extends Controller {
                         'custom_note' => $customNote
                     ];
                 }
+                $addedToCart = true;
             } else {
                 $_SESSION['cart_error'] = 'Số lượng yêu cầu vượt quá tồn kho hiện có.';
             }
+        }
+        if ($addedToCart && isset($_POST['buy_now'])) {
+            $this->redirect('cart/checkout');
         }
         $this->redirect('cart');
     }
