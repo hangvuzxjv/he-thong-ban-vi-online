@@ -107,9 +107,14 @@ class ProductModel extends Database {
         return $this->queryAll("SELECT * FROM product_variants WHERE product_id = ?", [$productId]);
     }
 
+    public function getVariantById($variantId) {
+        return $this->queryOne("SELECT * FROM product_variants WHERE id = ?", [$variantId]);
+    }
+
     public function addVariant($productId, $colorName, $colorCode, $stock) {
         $sql = "INSERT INTO product_variants (product_id, color_name, color_code, stock_quantity) VALUES (?, ?, ?, ?)";
-        return $this->execute($sql, [$productId, $colorName, $colorCode, $stock]);
+        $this->execute($sql, [$productId, $colorName, $colorCode, $stock]);
+        return $this->lastInsertId();
     }
 
     public function deleteVariant($variantId) {

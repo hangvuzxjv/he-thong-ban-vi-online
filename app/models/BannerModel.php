@@ -26,7 +26,7 @@ class BannerModel extends Database {
 
     public function create($data) {
         $nextOrder = $this->queryOne('SELECT COALESCE(MAX(sort_order), -1) + 1 AS next_order FROM banners');
-        return $this->execute(
+        $this->execute(
             'INSERT INTO banners (title, image_filename, is_active, sort_order) VALUES (?, ?, ?, ?)',
             [
                 $data['title'],
@@ -35,6 +35,7 @@ class BannerModel extends Database {
                 (int)$nextOrder['next_order']
             ]
         );
+        return $this->lastInsertId();
     }
 
     public function update($id, $data) {
