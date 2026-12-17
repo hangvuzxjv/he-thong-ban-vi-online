@@ -55,9 +55,10 @@ public/         Entry point, assets và uploads
    ```bat
    C:\xampp\mysql\bin\mysql.exe -u root < C:\xampp\htdocs\he-thong-ban-vi-online\database\shop_ban_vi_full.sql
    C:\xampp\mysql\bin\mysql.exe -u root shop_ban_vi < C:\xampp\htdocs\he-thong-ban-vi-online\database\seed_demo.sql
+   C:\xampp\mysql\bin\mysql.exe -u root < C:\xampp\htdocs\he-thong-ban-vi-online\database\20261217_banner_migration.sql
    ```
 
-   Nếu tài khoản MySQL có mật khẩu, thêm `-p` sau `-u root` và nhập mật khẩu khi được hỏi. `shop_ban_vi_full.sql` tạo database `shop_ban_vi`; `seed_demo.sql` chỉ chạy sau schema này và nên dùng trên database demo mới.
+   Nếu tài khoản MySQL có mật khẩu, thêm `-p` sau `-u root` và nhập mật khẩu khi được hỏi. `shop_ban_vi_full.sql` tạo database `shop_ban_vi`; `seed_demo.sql` chỉ chạy sau schema này và nên dùng trên database demo mới. Các file migration cần được chạy sau schema nền.
 
 4. Mở `app/config/config.php`, đặt `BASE_URL` theo vị trí dự án và chỉnh thông tin MySQL:
 

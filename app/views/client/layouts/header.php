@@ -18,6 +18,7 @@ $headerCategories = is_array($categories ?? null) ? $categories : [];
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="<?= BASE_URL ?>/assets/client/client.css">
     <link rel="stylesheet" href="<?= BASE_URL ?>/css/theme.css">
+    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/client/banner.css">
 </head>
 <body>
 <header class="site-header">

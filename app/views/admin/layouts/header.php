@@ -8,6 +8,7 @@ $adminNavItems = [
     ['dashboard', 'speedometer2', 'Tổng quan'],
     ['category', 'grid', 'Danh mục'],
     ['product', 'bag', 'Sản phẩm'],
+    ['banner', 'images', 'Banner'],
     ['order', 'receipt', 'Đơn hàng'],
     ['coupon', 'ticket-perforated', 'Mã giảm giá'],
     ['user', 'people', 'Người dùng'],
