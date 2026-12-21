@@ -354,7 +354,7 @@ class OrderModel extends Database {
             FROM product_variants pv 
             JOIN products p ON pv.product_id = p.id 
             JOIN categories c ON p.category_id = c.id
-            WHERE pv.stock_quantity <= 5 AND p.status = 1 AND c.status = 1
+            WHERE pv.stock_quantity <= 5
             ORDER BY pv.stock_quantity ASC, p.name ASC
             LIMIT 10
         ");

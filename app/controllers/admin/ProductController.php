@@ -14,7 +14,8 @@ class ProductController extends Controller {
             'search' => $this->queryString('search'),
             'category_id' => $categoryId !== false && $categoryId > 0 ? (string)$categoryId : '',
             'status' => $this->queryString('status'),
-            'out_of_stock' => $this->queryString('out_of_stock') === '1' ? '1' : ''
+            'out_of_stock' => $this->queryString('out_of_stock') === '1' ? '1' : '',
+            'low_stock' => $this->queryString('low_stock') === '1' ? '1' : ''
         ];
         if (!in_array($filters['status'], ['', '0', '1'], true)) {
             $filters['status'] = '';
@@ -39,11 +40,15 @@ class ProductController extends Controller {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             try {
                 $thumbnail = $this->uploadImage($_FILES['thumbnail'] ?? null, 'default-wallet.jpg');
+                $galleryImages = $this->uploadGalleryImages(
+                    $this->normalizeGalleryFiles($_FILES['product_images'] ?? null)
+                );
             } catch (RuntimeException $e) {
                 $this->view('admin/products/form', [
                     'title' => 'Thêm sản phẩm ví mới',
                     'categories' => $categories,
                     'product' => null,
+                    'productImages' => [],
                     'error' => $e->getMessage()
                 ]);
                 return;
@@ -69,6 +74,13 @@ class ProductController extends Controller {
                 'thumbnail' => $thumbnail,
                 'status' => 1
             ]);
+            foreach ($galleryImages as $galleryImage) {
+                $imageId = $this->productModel->addImage($productId, $galleryImage);
+                $this->logActivity('product.image_added', 'product_image', $imageId, null, [
+                    'product_id' => $productId,
+                    'image' => $galleryImage
+                ]);
+            }
 
             if (!empty($_POST['color_name'])) {
                 $variantId = $this->productModel->addVariant(
@@ -91,7 +103,8 @@ class ProductController extends Controller {
         $this->view('admin/products/form', [
             'title' => 'Thêm sản phẩm ví mới',
             'categories' => $categories,
-            'product' => null
+            'product' => null,
+            'productImages' => []
         ]);
     }
 
@@ -106,11 +119,15 @@ class ProductController extends Controller {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             try {
                 $thumbnail = $this->uploadImage($_FILES['thumbnail'] ?? null, $product['thumbnail']);
+                $galleryImages = $this->uploadGalleryImages(
+                    $this->normalizeGalleryFiles($_FILES['product_images'] ?? null)
+                );
             } catch (RuntimeException $e) {
                 $this->view('admin/products/form', [
                     'title' => 'Cập nhật sản phẩm ví',
                     'categories' => $categories,
                     'product' => $product,
+                    'productImages' => $this->productModel->getImages($id),
                     'error' => $e->getMessage()
                 ]);
                 return;
@@ -129,6 +146,13 @@ class ProductController extends Controller {
             $this->productModel->update($id, $updatedProduct);
             $updatedAuditValues = array_merge($updatedProduct, ['status' => $product['status']]);
             $this->logActivity('product.updated', 'product', $id, $this->productAuditValues($product), $this->productAuditValues($updatedAuditValues));
+            foreach ($galleryImages as $galleryImage) {
+                $imageId = $this->productModel->addImage($id, $galleryImage);
+                $this->logActivity('product.image_added', 'product_image', $imageId, null, [
+                    'product_id' => $id,
+                    'image' => $galleryImage
+                ]);
+            }
 
             $this->redirect('admin/product');
         }
@@ -136,8 +160,54 @@ class ProductController extends Controller {
         $this->view('admin/products/form', [
             'title' => 'Cập nhật sản phẩm ví',
             'categories' => $categories,
-            'product' => $product
+            'product' => $product,
+            'productImages' => $this->productModel->getImages($id)
         ]);
+    }
+
+    public function deleteImage($imageId, $productId) {
+        $this->requirePost();
+        $image = $this->productModel->getImage($imageId, $productId);
+        if (!$image) {
+            $this->redirect("admin/product/edit/$productId");
+        }
+        $this->productModel->deleteImage($imageId, $productId);
+        $this->productModel->ensurePrimaryImage($productId);
+        $this->removeProductImageFile($image['image']);
+        $this->logActivity('product.image_deleted', 'product_image', $imageId, [
+            'product_id' => (int)$productId,
+            'image' => $image['image']
+        ]);
+        $this->redirect("admin/product/edit/$productId");
+    }
+
+    public function setPrimaryImage($imageId, $productId) {
+        $this->requirePost();
+        $image = $this->productModel->getImage($imageId, $productId);
+        if ($image) {
+            $this->productModel->setPrimaryImage($imageId, $productId);
+            $this->logActivity('product.image_primary', 'product_image', $imageId, null, [
+                'product_id' => (int)$productId,
+                'image' => $image['image'],
+                'is_primary' => 1
+            ]);
+        }
+        $this->redirect("admin/product/edit/$productId");
+    }
+
+    public function updateImageOrder($imageId, $productId) {
+        $this->requirePost();
+        $image = $this->productModel->getImage($imageId, $productId);
+        $sortOrder = filter_var($_POST['sort_order'] ?? null, FILTER_VALIDATE_INT);
+        if ($image && $sortOrder !== false && $sortOrder >= 0) {
+            $this->productModel->updateImageOrder($imageId, $productId, $sortOrder);
+            $this->logActivity('product.image_order', 'product_image', $imageId, [
+                'sort_order' => (int)$image['sort_order']
+            ], [
+                'sort_order' => (int)$sortOrder
+            ]);
+        }
+        $this->redirect("admin/product/edit/$productId");
     }
 
     public function delete($id) {
@@ -218,6 +288,38 @@ class ProductController extends Controller {
         $this->redirect("admin/product/variants/$productId");
     }
 
+    public function restockVariant($variantId, $productId) {
+        $this->requirePost();
+        $variant = $this->productModel->getVariantById($variantId);
+        if (!$variant || (int)$variant['product_id'] !== (int)$productId) {
+            $_SESSION['variant_notice'] = 'Không tìm thấy biến thể cần nhập hàng.';
+            $this->redirect("admin/product/variants/$productId");
+        }
+
+        $quantity = filter_var($_POST['quantity'] ?? null, FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 1, 'max_range' => 100000]
+        ]);
+        if ($quantity === false) {
+            $_SESSION['variant_notice'] = 'Số lượng nhập thêm phải từ 1 đến 100.000.';
+            $this->redirect("admin/product/variants/$productId");
+        }
+
+        $oldStock = (int)$variant['stock_quantity'];
+        $this->productModel->restockVariant($variantId, $quantity);
+        $this->logActivity('product.variant_restocked', 'product_variant', $variantId, [
+            'product_id' => (int)$productId,
+            'color_name' => $variant['color_name'],
+            'stock_quantity' => $oldStock
+        ], [
+            'product_id' => (int)$productId,
+            'color_name' => $variant['color_name'],
+            'stock_quantity' => $oldStock + (int)$quantity,
+            'added_quantity' => (int)$quantity
+        ]);
+        $_SESSION['variant_notice'] = 'Đã nhập thêm ' . (int)$quantity . ' sản phẩm.';
+        $this->redirect("admin/product/variants/$productId");
+    }
+
     private function productAuditValues($product) {
         return [
             'category_id' => $product['category_id'] ?? null,
@@ -270,5 +372,46 @@ class ProductController extends Controller {
         }
 
         return $filename;
+    }
+
+    private function normalizeGalleryFiles($files) {
+        if (!is_array($files) || !isset($files['name']) || !is_array($files['name'])) {
+            return [];
+        }
+        $normalized = [];
+        foreach ($files['name'] as $index => $name) {
+            if (!is_string($name) || $name === '') {
+                continue;
+            }
+            $normalized[] = [
+                'name' => $name,
+                'type' => $files['type'][$index] ?? '',
+                'tmp_name' => $files['tmp_name'][$index] ?? '',
+                'error' => $files['error'][$index] ?? UPLOAD_ERR_NO_FILE,
+                'size' => $files['size'][$index] ?? 0
+            ];
+        }
+        return $normalized;
+    }
+
+    private function uploadGalleryImages($files) {
+        $filenames = [];
+        foreach ($files as $file) {
+            $filename = $this->uploadImage($file, null);
+            if ($filename !== null) {
+                $filenames[] = $filename;
+            }
+        }
+        return $filenames;
+    }
+
+    private function removeProductImageFile($filename) {
+        if (!is_string($filename) || !preg_match('/\A[a-f0-9]{32}\.(jpg|png|webp)\z/i', $filename)) {
+            return;
+        }
+        $path = PUBLIC_ROOT . '/uploads/products/' . $filename;
+        if (is_file($path) && !unlink($path)) {
+            error_log('Không thể xóa ảnh sản phẩm.');
+        }
     }
 }

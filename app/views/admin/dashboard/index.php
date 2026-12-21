@@ -126,19 +126,28 @@ $chartData = json_encode(
     </div>
     <div class="col-xl-6">
         <div class="card h-100">
-            <div class="card-header bg-danger text-white">Sắp hết hàng (tồn kho ≤ 5)</div>
+            <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
+                <span>Sắp hết hàng (tồn kho ≤ 5)</span>
+                <a class="btn btn-sm btn-light" href="<?= BASE_URL ?>/admin/product?low_stock=1">Xem tất cả</a>
+            </div>
             <div class="card-body">
                 <table class="table table-bordered table-hover align-middle">
-                    <thead><tr><th>Sản phẩm</th><th>Màu</th><th>Tồn kho</th></tr></thead>
+                    <thead><tr><th>Sản phẩm</th><th>Màu</th><th>Tồn kho</th><th></th></tr></thead>
                     <tbody>
                     <?php if (!$stats['low_stock']): ?>
-                        <tr><td colspan="3" class="text-center text-muted py-4">Không có sản phẩm sắp hết hàng.</td></tr>
+                        <tr><td colspan="4" class="text-center text-muted py-4">Không có sản phẩm sắp hết hàng.</td></tr>
                     <?php else: ?>
                         <?php foreach ($stats['low_stock'] as $item): ?>
                             <tr>
                                 <td><?= e($item['name']) ?></td>
                                 <td><?= e($item['color_name']) ?></td>
                                 <td class="text-danger fw-bold"><?= e($item['stock_quantity']) ?></td>
+                                <td>
+                                    <a class="btn btn-sm btn-success text-nowrap"
+                                       href="<?= BASE_URL ?>/admin/product/variants/<?= e($item['product_id']) ?>">
+                                        <i class="bi bi-box-seam" aria-hidden="true"></i> Nhập thêm
+                                    </a>
+                                </td>
                             </tr>
                         <?php endforeach; ?>
                     <?php endif; ?>

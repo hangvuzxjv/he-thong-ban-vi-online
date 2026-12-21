@@ -89,6 +89,7 @@ class ProductController extends Controller {
         }
 
         $variants = $this->productModel->getVariantsByProduct($id);
+        $productImages = $this->productModel->getProductImages($id);
         $reviews = $this->productModel->getReviewsByProduct($id);
         $relatedProducts = $this->productModel->getRelatedProducts($product['category_id'], $id, 4);
         $categories = $this->productModel->getActiveCategories();
@@ -99,6 +100,7 @@ class ProductController extends Controller {
             'categories' => $categories,
             'product' => $product,
             'variants' => $variants,
+            'productImages' => $productImages,
             'reviews' => $reviews,
             'relatedProducts' => $relatedProducts,
             'wishlistIds' => $wishlistIds

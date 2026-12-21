@@ -1,16 +1,18 @@
 <?php
-$productImage = !empty($product['thumbnail'])
-    ? BASE_URL . '/uploads/products/' . rawurlencode($product['thumbnail'])
-    : BASE_URL . '/assets/client/placeholder.svg';
-$galleryImages = [['src' => $productImage, 'alt' => $product['name']]];
-foreach ($variants as $variantImage) {
-    if (!empty($variantImage['image'])) {
-        $variantImageUrl = BASE_URL . '/uploads/products/' . rawurlencode($variantImage['image']);
-        $knownImages = array_column($galleryImages, 'src');
-        if (!in_array($variantImageUrl, $knownImages, true)) {
-            $galleryImages[] = ['src' => $variantImageUrl, 'alt' => $product['name'] . ' - ' . $variantImage['color_name']];
-        }
+$galleryImages = [];
+foreach ($productImages ?? [] as $productImage) {
+    if (!empty($productImage['image'])) {
+        $galleryImages[] = [
+            'src' => BASE_URL . '/uploads/products/' . rawurlencode($productImage['image']),
+            'alt' => $product['name']
+        ];
     }
+}
+if (empty($galleryImages)) {
+    $productImage = !empty($product['thumbnail'])
+        ? BASE_URL . '/uploads/products/' . rawurlencode($product['thumbnail'])
+        : BASE_URL . '/assets/client/placeholder.svg';
+    $galleryImages[] = ['src' => $productImage, 'alt' => $product['name']];
 }
 $regularPrice = (float)($product['price'] ?? 0);
 $salePrice = (float)($product['sale_price'] ?? 0);
@@ -18,6 +20,22 @@ $hasSale = $salePrice > 0 && $regularPrice > $salePrice;
 $isFavorite = in_array((int)$product['id'], $wishlistIds ?? [], true);
 require_once APP_ROOT . '/views/client/layouts/header.php';
 ?>
+
+<style>
+.product-detail-main { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:48px; min-width:0; width:100%; }
+.pg-wrap { min-width:0; max-width:100%; width:100%; }
+.pg-main { position:relative; width:100%; aspect-ratio:1/1; overflow:hidden; background:#f5f5f5; border-radius:8px; }
+.pg-slide { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; max-width:100%; opacity:0; transition:opacity .4s; }
+.pg-slide.active { opacity:1; }
+.pg-prev,.pg-next { position:absolute; top:50%; z-index:2; width:42px; height:42px; margin-top:-21px; border:0; background:rgba(255,255,255,.92); color:#23282b; font-size:2rem; line-height:38px; }
+.pg-prev { left:10px; }
+.pg-next { right:10px; }
+.pg-dots { position:absolute; right:0; bottom:12px; left:0; z-index:3; display:flex; justify-content:center; gap:8px; }
+.pg-dots button { width:9px; height:9px; padding:0; border:0; border-radius:50%; background:#bbb; }
+.pg-dots button.active { background:#23282b; }
+.product-detail-page,.product-detail-info { min-width:0; max-width:100%; }
+@media (max-width:767.98px) { .product-detail-main { grid-template-columns:minmax(0,1fr); gap:24px; } }
+</style>
 
 <div class="container product-detail-page">
     <nav class="store-breadcrumb product-detail-breadcrumb" aria-label="Breadcrumb">
@@ -31,18 +49,20 @@ require_once APP_ROOT . '/views/client/layouts/header.php';
     </nav>
 
     <section class="product-detail-main" aria-labelledby="product-detail-title">
-        <div class="product-gallery <?= count($galleryImages) > 1 ? 'has-thumbnails' : 'no-thumbnails' ?>">
-            <?php if (count($galleryImages) > 1): ?>
-                <div class="product-gallery-thumbnails" aria-label="Ảnh sản phẩm">
-                    <?php foreach ($galleryImages as $imageIndex => $galleryImage): ?>
-                        <button type="button" class="product-gallery-thumbnail <?= $imageIndex === 0 ? 'is-active' : '' ?>" data-gallery-image="<?= e($imageIndex) ?>" aria-label="Xem ảnh <?= e($imageIndex + 1) ?>">
-                            <img src="<?= e($galleryImage['src']) ?>" alt="" loading="lazy">
-                        </button>
-                    <?php endforeach; ?>
-                </div>
-            <?php endif; ?>
-            <div class="product-gallery-main">
-                <img id="product-main-image" src="<?= e($galleryImages[0]['src']) ?>" alt="<?= e($galleryImages[0]['alt']) ?>" onerror="this.onerror=null;this.src='<?= BASE_URL ?>/assets/client/placeholder.svg'">
+        <div class="pg-wrap">
+            <div class="pg-main" data-pg-main>
+                <?php foreach ($galleryImages as $imageIndex => $galleryImage): ?>
+                    <img class="pg-slide<?= $imageIndex === 0 ? ' active' : '' ?>" data-pg-slide="<?= e($imageIndex) ?>" src="<?= e($galleryImage['src']) ?>" alt="<?= e($galleryImage['alt']) ?>">
+                <?php endforeach; ?>
+                <?php if (count($galleryImages) > 1): ?>
+                    <button type="button" class="pg-prev" data-pg-prev aria-label="Ảnh trước">&#8249;</button>
+                    <button type="button" class="pg-next" data-pg-next aria-label="Ảnh sau">&#8250;</button>
+                    <div class="pg-dots">
+                        <?php foreach ($galleryImages as $imageIndex => $galleryImage): ?>
+                            <button type="button" class="<?= $imageIndex === 0 ? 'active' : '' ?>" data-pg-dot="<?= e($imageIndex) ?>" aria-label="Ảnh <?= e($imageIndex + 1) ?>"></button>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
             </div>
         </div>
 
@@ -236,10 +256,6 @@ document.addEventListener('DOMContentLoaded', function () {
     function updateSelectedColor() {
         var selectedVariant = document.querySelector('.product-color-choice input[name="variant_id"]:checked');
         if (selectedColor) selectedColor.textContent = selectedVariant ? '— ' + selectedVariant.dataset.colorName : '';
-        if (selectedVariant && selectedVariant.dataset.variantImage) {
-            var mainImage = document.getElementById('product-main-image');
-            if (mainImage) mainImage.src = selectedVariant.dataset.variantImage;
-        }
         if (quantityInput && selectedVariant) {
             quantityInput.max = String(Math.max(1, Math.min(10, Number(selectedVariant.dataset.stock) || 1)));
             quantityInput.value = String(Math.min(Number(quantityInput.value) || 1, Number(quantityInput.max)));
@@ -248,15 +264,58 @@ document.addEventListener('DOMContentLoaded', function () {
     variantInputs.forEach(function (input) { input.addEventListener('change', updateSelectedColor); });
     updateSelectedColor();
 
-    var mainImage = document.getElementById('product-main-image');
-    document.querySelectorAll('[data-gallery-image]').forEach(function (button) {
-        button.addEventListener('click', function () {
-            var image = button.querySelector('img');
-            if (mainImage && image) mainImage.src = image.src;
-            document.querySelectorAll('.product-gallery-thumbnail').forEach(function (thumbnail) { thumbnail.classList.remove('is-active'); });
-            button.classList.add('is-active');
+    var pgMain = document.querySelector('[data-pg-main]');
+    var pgSlides = document.querySelectorAll('[data-pg-slide]');
+    var pgDots = document.querySelectorAll('[data-pg-dot]');
+    var pgIndex = 0;
+    var pgTimer = null;
+    var pgTouchX = null;
+    var pgCount = pgSlides.length;
+
+    for (var i = 0; i < pgCount; i++) {
+        var preload = new Image();
+        preload.src = pgSlides[i].src;
+    }
+    function pgShow(index) {
+        if (pgCount < 1) return;
+        pgIndex = (index + pgCount) % pgCount;
+        pgSlides.forEach(function (slide, i) { slide.classList.toggle('active', i === pgIndex); });
+        pgDots.forEach(function (dot, i) { dot.classList.toggle('active', i === pgIndex); });
+        var next = new Image();
+        next.src = pgSlides[(pgIndex + 1) % pgCount].src;
+    }
+    function pgStart() {
+        pgStop();
+        if (pgCount > 1) pgTimer = window.setInterval(function () { pgShow(pgIndex + 1); }, 4000);
+    }
+    function pgStop() {
+        if (pgTimer) window.clearInterval(pgTimer);
+        pgTimer = null;
+    }
+    if (pgCount > 1) {
+        document.querySelector('[data-pg-prev]')?.addEventListener('click', function () { pgShow(pgIndex - 1); });
+        document.querySelector('[data-pg-next]')?.addEventListener('click', function () { pgShow(pgIndex + 1); });
+        pgDots.forEach(function (dot) {
+            dot.addEventListener('click', function () { pgShow(Number(dot.getAttribute('data-pg-dot'))); });
         });
-    });
+        pgMain.addEventListener('mouseenter', pgStop);
+        pgMain.addEventListener('mouseleave', pgStart);
+        pgMain.addEventListener('touchstart', function (event) { pgTouchX = event.changedTouches[0].clientX; }, { passive: true });
+        pgMain.addEventListener('touchend', function (event) {
+            if (pgTouchX === null) return;
+            var distance = event.changedTouches[0].clientX - pgTouchX;
+            if (Math.abs(distance) > 50) pgShow(pgIndex + (distance < 0 ? 1 : -1));
+            pgTouchX = null;
+        }, { passive: true });
+        pgMain.addEventListener('click', function (event) {
+            if (!event.target.closest('[data-pg-prev], [data-pg-next], [data-pg-dot]')) pgShow(pgIndex + 1);
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'ArrowLeft') pgShow(pgIndex - 1);
+            if (event.key === 'ArrowRight') pgShow(pgIndex + 1);
+        });
+        pgStart();
+    }
 });
 </script>
 

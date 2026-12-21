@@ -201,6 +201,17 @@ a {
     gap: 0.38rem;
 }
 
+.site-account-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    white-space: nowrap;
+}
+
+.site-account-link .bi {
+    font-size: 1.08rem;
+}
+
 .site-cart-count {
     display: inline-grid;
     min-width: 19px;

@@ -140,6 +140,15 @@ class ClientProductModel extends Database {
         return $this->queryOne($sql, [$id]);
     }
 
+    public function getProductImages($productId) {
+        return $this->queryAll(
+            'SELECT * FROM product_images
+             WHERE product_id = ?
+             ORDER BY is_primary DESC, sort_order ASC, id ASC',
+            [(int)$productId]
+        );
+    }
+
     public function getRelatedProducts($categoryId, $excludeProductId, $limit = 4) {
         $limit = max(1, min(12, (int)$limit));
         $sql = "SELECT p.*, c.name AS category_name, COALESCE(inventory.total_stock, 0) AS total_stock,

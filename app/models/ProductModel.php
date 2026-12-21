@@ -25,6 +25,9 @@ class ProductModel extends Database {
         if (($filters['out_of_stock'] ?? '') === '1') {
             $where[] = 'COALESCE(inventory.total_stock, 0) <= 0';
         }
+        if (($filters['low_stock'] ?? '') === '1') {
+            $where[] = 'COALESCE(inventory.total_stock, 0) <= 5';
+        }
 
         $from = " FROM products p
                   JOIN categories c ON c.id = p.category_id
@@ -119,5 +122,97 @@ class ProductModel extends Database {
 
     public function deleteVariant($variantId) {
         return $this->execute("DELETE FROM product_variants WHERE id = ?", [$variantId]);
+    }
+
+    public function restockVariant($variantId, $quantity) {
+        return $this->execute(
+            'UPDATE product_variants
+             SET stock_quantity = COALESCE(stock_quantity, 0) + ?
+             WHERE id = ?',
+            [(int)$quantity, (int)$variantId]
+        );
+    }
+
+    public function getImages($productId) {
+        return $this->queryAll(
+            'SELECT * FROM product_images
+             WHERE product_id = ?
+             ORDER BY is_primary DESC, sort_order ASC, id ASC',
+            [(int)$productId]
+        );
+    }
+
+    public function addImage($productId, $filename) {
+        $last = $this->queryOne(
+            'SELECT COALESCE(MAX(sort_order), -1) + 1 AS next_order FROM product_images WHERE product_id = ?',
+            [(int)$productId]
+        );
+        $primary = $this->queryOne(
+            'SELECT COUNT(*) AS total FROM product_images WHERE product_id = ?',
+            [(int)$productId]
+        );
+        $this->execute(
+            'INSERT INTO product_images (product_id, image, sort_order, is_primary)
+             VALUES (?, ?, ?, ?)',
+            [(int)$productId, $filename, (int)$last['next_order'], (int)$primary['total'] === 0 ? 1 : 0]
+        );
+        return $this->lastInsertId();
+    }
+
+    public function getImage($imageId, $productId) {
+        return $this->queryOne(
+ 'SELECT * FROM product_images WHERE id = ? AND product_id = ?',
+            [(int)$imageId, (int)$productId]
+        );
+    }
+
+    public function deleteImage($imageId, $productId) {
+        return $this->execute(
+            'DELETE FROM product_images WHERE id = ? AND product_id = ?',
+            [(int)$imageId, (int)$productId]
+        );
+    }
+
+    public function ensurePrimaryImage($productId) {
+        $primary = $this->queryOne(
+            'SELECT id FROM product_images
+             WHERE product_id = ? AND is_primary = 1
+             LIMIT 1',
+            [(int)$productId]
+        );
+        if ($primary) {
+            return;
+        }
+        $first = $this->queryOne(
+            'SELECT id FROM product_images
+             WHERE product_id = ?
+             ORDER BY sort_order ASC, id ASC
+             LIMIT 1',
+            [(int)$productId]
+        );
+        if ($first) {
+            $this->execute(
+                'UPDATE product_images SET is_primary = 1 WHERE id = ?',
+                [(int)$first['id']]
+            );
+        }
+    }
+
+    public function setPrimaryImage($imageId, $productId) {
+        $this->execute(
+            'UPDATE product_images SET is_primary = 0 WHERE product_id = ?',
+            [(int)$productId]
+        );
+        return $this->execute(
+            'UPDATE product_images SET is_primary = 1 WHERE id = ? AND product_id = ?',
+            [(int)$imageId, (int)$productId]
+        );
+    }
+
+    public function updateImageOrder($imageId, $productId, $sortOrder) {
+        return $this->execute(
+            'UPDATE product_images SET sort_order = ? WHERE id = ? AND product_id = ?',
+            [(int)$sortOrder, (int)$imageId, (int)$productId]
+        );
     }
 }

@@ -99,6 +99,13 @@ $headerCategories = is_array($categories ?? null) ? $categories : [];
                                 </li>
                             </ul>
                         </li>
+                    <?php else: ?>
+                        <li class="nav-item">
+                            <a class="nav-link site-account-link" href="<?= BASE_URL ?>/login" aria-label="Đăng nhập">
+                                <i class="bi bi-person" aria-hidden="true"></i>
+                                <span>Đăng nhập</span>
+                            </a>
+                        </li>
                     <?php endif; ?>
                 </ul>
             </div>
