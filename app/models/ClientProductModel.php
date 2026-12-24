@@ -209,9 +209,29 @@ class ClientProductModel extends Database {
         foreach ($variants as $variant) {
             $variantsByProduct[(int)$variant['product_id']][] = $variant;
         }
+
+        $images = $this->queryAll(
+            "SELECT product_id, image
+             FROM product_images
+             WHERE product_id IN ($placeholders)
+             ORDER BY product_id ASC, is_primary DESC, sort_order ASC, id ASC",
+            $productIds
+        );
+        $imagesByProduct = [];
+        foreach ($images as $image) {
+            $productId = (int)$image['product_id'];
+            if (!isset($imagesByProduct[$productId])) {
+                $imagesByProduct[$productId] = [];
+            }
+            if (count($imagesByProduct[$productId]) < 4) {
+                $imagesByProduct[$productId][] = $image['image'];
+            }
+        }
         foreach ($products as &$product) {
-            $product['variants'] = $variantsByProduct[(int)$product['id']] ?? [];
+            $productId = (int)$product['id'];
+            $product['variants'] = $variantsByProduct[$productId] ?? [];
             $product['color_count'] = count($product['variants']);
+            $product['card_images'] = $imagesByProduct[$productId] ?? [];
         }
         unset($product);
 

@@ -372,6 +372,59 @@ body.admin-body {
     gap: 0.2rem;
 }
 
+.activity-log-table {
+    min-width: 1000px;
+    table-layout: fixed;
+}
+
+.activity-log-count {
+    margin-bottom: 0.75rem;
+    color: var(--admin-muted);
+}
+
+.activity-log-table th:nth-child(1) {
+    width: 145px;
+}
+
+.activity-log-table th:nth-child(2) {
+    width: 220px;
+}
+
+.activity-log-table th:nth-child(3) {
+    width: 190px;
+}
+
+.activity-log-table th:nth-child(4) {
+    width: 155px;
+}
+
+.activity-description-list {
+    display: grid;
+    gap: 0.3rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.activity-description-list li {
+    overflow-wrap: anywhere;
+}
+
+.activity-description-list li + li {
+    padding-top: 0.3rem;
+    border-top: 1px solid var(--admin-border);
+}
+
+.activity-description-list strong {
+    font-weight: 600;
+}
+
+@media (max-width: 575.98px) {
+    .activity-log-table {
+        min-width: 900px;
+    }
+}
+
 .admin-content .page-link {
     min-width: 34px;
     border-color: var(--admin-border);

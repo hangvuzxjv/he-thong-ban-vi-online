@@ -16,7 +16,7 @@ $headerCategories = is_array($categories ?? null) ? $categories : [];
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&subset=vietnamese&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/client/client.css">
+    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/client/client.css?v=<?= filemtime(PUBLIC_ROOT . '/assets/client/client.css') ?>">
     <link rel="stylesheet" href="<?= BASE_URL ?>/css/theme.css">
     <link rel="stylesheet" href="<?= BASE_URL ?>/assets/client/banner.css">
 </head>

@@ -22,9 +22,16 @@ require_once APP_ROOT . '/views/client/layouts/header.php';
 ?>
 
 <style>
-.product-detail-main { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:48px; min-width:0; width:100%; }
-.pg-wrap { min-width:0; max-width:100%; width:100%; }
-.pg-main { position:relative; width:100%; aspect-ratio:1/1; overflow:hidden; background:#f5f5f5; border-radius:8px; }
+.product-detail-page {
+    max-width:1140px;
+    margin:0 auto;
+    width:100%;
+    padding-right:16px;
+    padding-left:16px;
+}
+.product-detail-main { display:grid; grid-template-columns:minmax(0,520px) minmax(0,1fr); gap:48px; min-width:0; width:100%; align-items:start; }
+.pg-wrap { min-width:0; max-width:520px; width:100%; }
+.pg-main { position:relative; width:100%; max-width:80vh; max-height:80vh; aspect-ratio:1/1; overflow:hidden; background:#f5f5f5; border-radius:8px; }
 .pg-slide { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; max-width:100%; opacity:0; transition:opacity .4s; }
 .pg-slide.active { opacity:1; }
 .pg-prev,.pg-next { position:absolute; top:50%; z-index:2; width:42px; height:42px; margin-top:-21px; border:0; background:rgba(255,255,255,.92); color:#23282b; font-size:2rem; line-height:38px; }
@@ -34,7 +41,7 @@ require_once APP_ROOT . '/views/client/layouts/header.php';
 .pg-dots button { width:9px; height:9px; padding:0; border:0; border-radius:50%; background:#bbb; }
 .pg-dots button.active { background:#23282b; }
 .product-detail-page,.product-detail-info { min-width:0; max-width:100%; }
-@media (max-width:767.98px) { .product-detail-main { grid-template-columns:minmax(0,1fr); gap:24px; } }
+@media (max-width:767.98px) { .product-detail-main { grid-template-columns:minmax(0,1fr); gap:24px; } .pg-wrap { max-width:100%; } }
 </style>
 
 <div class="container product-detail-page">
