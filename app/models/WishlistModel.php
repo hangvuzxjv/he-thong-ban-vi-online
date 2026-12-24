@@ -13,7 +13,7 @@ class WishlistModel extends Database {
     }
 
     public function getProductsByUser($userId) {
-        return $this->queryAll(
+        $products = $this->queryAll(
             "SELECT p.*, c.name AS category_name
              FROM wishlist w
              JOIN products p ON p.id = w.product_id
@@ -22,6 +22,34 @@ class WishlistModel extends Database {
              ORDER BY w.created_at DESC",
             [$userId]
         );
+        if (empty($products)) {
+            return $products;
+        }
+
+        $productIds = array_map('intval', array_column($products, 'id'));
+        $placeholders = implode(',', array_fill(0, count($productIds), '?'));
+        $images = $this->queryAll(
+            "SELECT product_id, image
+             FROM product_images
+             WHERE product_id IN ($placeholders)
+             ORDER BY product_id ASC, is_primary DESC, sort_order ASC, id ASC",
+            $productIds
+        );
+        $imagesByProduct = [];
+        foreach ($images as $image) {
+            $productId = (int)$image['product_id'];
+            if (!isset($imagesByProduct[$productId])) {
+                $imagesByProduct[$productId] = [];
+            }
+            if (count($imagesByProduct[$productId]) < 4) {
+                $imagesByProduct[$productId][] = $image['image'];
+            }
+        }
+        foreach ($products as &$product) {
+            $product['card_images'] = $imagesByProduct[(int)$product['id']] ?? [];
+        }
+        unset($product);
+        return $products;
     }
 
     public function countActiveByUser($userId) {

@@ -56,6 +56,11 @@
                             </td>
                             <td><?= $v['stock_quantity'] ?> chiếc</td>
                             <td>
+                                <form method="POST" action="<?= BASE_URL ?>/admin/product/restockVariant/<?= $v['id'] ?>/<?= $product['id'] ?>" class="d-flex align-items-center gap-2 mb-2">
+                                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+                                    <input type="number" name="quantity" class="form-control form-control-sm" min="1" max="100000" value="1" aria-label="Số lượng nhập thêm cho <?= htmlspecialchars($v['color_name']) ?>" required>
+                                    <button type="submit" class="btn btn-sm btn-success text-nowrap">Nhập thêm</button>
+                                </form>
                                 <form method="POST" action="<?= BASE_URL ?>/admin/product/deleteVariant/<?= $v['id'] ?>/<?= $product['id'] ?>" class="d-inline" onsubmit="return confirm('Xóa màu này?')">
                                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
                                     <button type="submit" class="btn btn-sm btn-danger">Xóa</button>
