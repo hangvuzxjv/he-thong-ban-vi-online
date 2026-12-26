@@ -106,7 +106,14 @@ class AuthController extends Controller {
                 $error = 'Email này đã được sử dụng.';
             } else {
                 try {
-                    $this->userModel->register($fullname, $email, $password, $phone);
+                    $userId = $this->userModel->register($fullname, $email, $password, $phone);
+                    $this->logActivity('user.registered', 'user', $userId, null, [
+                        'fullname' => $fullname,
+                        'email' => $email,
+                        'phone' => $phone,
+                        'role' => 'customer',
+                        'status' => 1
+                    ], ['id' => $userId, 'role' => 'customer']);
                     $this->redirect('login');
                 } catch (PDOException $e) {
                     if ($e->getCode() !== '23000' || (int)($e->errorInfo[1] ?? 0) !== 1062) {
@@ -143,6 +150,7 @@ class AuthController extends Controller {
                         $user['id'],
                         hash('sha256', $token)
                     );
+                    $this->logActivity('auth.password_reset_requested', 'user', $user['id']);
                     $resetLink = BASE_URL . '/auth/reset?token=' . rawurlencode($token);
                 }
             }
@@ -163,8 +171,8 @@ class AuthController extends Controller {
         $token = is_string($tokenInput) ? $tokenInput : '';
         $tokenIsValidFormat = preg_match('/\A[a-f0-9]{64}\z/', $token) === 1;
         $tokenHash = $tokenIsValidFormat ? hash('sha256', $token) : '';
-        $resetAvailable = $tokenHash !== ''
-            && (bool)$this->userModel->findValidPasswordReset($tokenHash);
+        $resetUser = $tokenHash !== '' ? $this->userModel->findValidPasswordReset($tokenHash) : false;
+        $resetAvailable = (bool)$resetUser;
         $error = '';
         $success = '';
 
@@ -181,6 +189,7 @@ class AuthController extends Controller {
             } elseif ($newPassword !== $confirmPassword) {
                 $error = 'Mật khẩu nhập lại không khớp.';
             } elseif ($this->userModel->resetPassword($tokenHash, $newPassword)) {
+                $this->logActivity('user.password_reset', 'user', $resetUser['user_id']);
                 $success = 'Đặt lại mật khẩu thành công. Bạn có thể đăng nhập bằng mật khẩu mới.';
                 $resetAvailable = false;
             } else {

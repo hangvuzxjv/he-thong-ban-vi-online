@@ -11,6 +11,7 @@ class ProductController extends Controller {
         $categoryInput = $_GET['cat'] ?? 0;
         $minPriceInput = $_GET['min_price'] ?? '';
         $maxPriceInput = $_GET['max_price'] ?? '';
+        $colorInput = $_GET['color'] ?? '';
         $sortInput = $_GET['sort'] ?? 'newest';
         $availabilityInput = $_GET['stock'] ?? 'all';
         $pageInput = $_GET['page'] ?? 1;
@@ -23,7 +24,10 @@ class ProductController extends Controller {
         $maxPrice = is_string($maxPriceInput) && $maxPriceInput !== '' && is_numeric($maxPriceInput)
             ? max(0, (int)$maxPriceInput)
             : null;
-        $sort = is_string($sortInput) && in_array($sortInput, ['newest', 'price_asc', 'price_desc', 'name_asc'], true)
+        $colorCode = is_string($colorInput) && preg_match('/^#[0-9a-fA-F]{6}$/', $colorInput)
+            ? strtoupper($colorInput)
+            : '';
+        $sort = is_string($sortInput) && in_array($sortInput, ['newest', 'price_asc', 'price_desc', 'name_asc', 'name_desc'], true)
             ? $sortInput
             : 'newest';
         $availability = is_string($availabilityInput) && in_array($availabilityInput, ['all', 'in_stock', 'out_of_stock'], true)
@@ -32,6 +36,7 @@ class ProductController extends Controller {
         $page = is_scalar($pageInput) ? max(1, (int)$pageInput) : 1;
 
         $categories = $this->productModel->getActiveCategories();
+        $colors = $this->productModel->getAvailableColors();
         $result = $this->productModel->filterProducts(
             $keyword,
             $categoryId,
@@ -39,6 +44,7 @@ class ProductController extends Controller {
             $minPrice,
             $maxPrice,
             $availability,
+            $colorCode,
             $page,
             12
         );
@@ -47,6 +53,7 @@ class ProductController extends Controller {
         $this->view('client/products/index', [
             'title' => 'Tất cả mẫu ví da',
             'categories' => $categories,
+            'colors' => $colors,
             'products' => $result['products'],
             'totalResults' => $result['total'],
             'currentPage' => $result['page'],
@@ -55,6 +62,7 @@ class ProductController extends Controller {
             'categoryId' => $categoryId,
             'minPrice' => $minPrice,
             'maxPrice' => $maxPrice,
+            'colorCode' => $colorCode,
             'sort' => $sort,
             'availability' => $availability,
             'wishlistIds' => $wishlistIds
@@ -71,13 +79,19 @@ class ProductController extends Controller {
             $rating = (int)$_POST['rating'];
             $comment = trim($_POST['comment']);
             if ($rating >= 1 && $rating <= 5 && !empty($comment)) {
-                $this->productModel->addReview($_SESSION['user']['id'], $id, $rating, $comment);
+                $reviewId = $this->productModel->addReview($_SESSION['user']['id'], $id, $rating, $comment);
+                $this->logActivity('review.created', 'review', $reviewId, null, [
+                    'product_id' => (int)$id,
+                    'rating' => $rating
+                ]);
                 $this->redirect("product/detail/$id");
             }
         }
 
         $variants = $this->productModel->getVariantsByProduct($id);
+        $productImages = $this->productModel->getProductImages($id);
         $reviews = $this->productModel->getReviewsByProduct($id);
+        $relatedProducts = $this->productModel->getRelatedProducts($product['category_id'], $id, 4);
         $categories = $this->productModel->getActiveCategories();
         $wishlistIds = $this->getWishlistProductIds();
 
@@ -86,7 +100,9 @@ class ProductController extends Controller {
             'categories' => $categories,
             'product' => $product,
             'variants' => $variants,
+            'productImages' => $productImages,
             'reviews' => $reviews,
+            'relatedProducts' => $relatedProducts,
             'wishlistIds' => $wishlistIds
         ]);
     }

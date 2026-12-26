@@ -61,6 +61,10 @@
                             <img src="<?= BASE_URL ?>/public/uploads/products/<?= htmlspecialchars($product['thumbnail']) ?>" class="img-thumbnail mt-2" width="150">
                         <?php endif; ?>
                     </div>
+                    <div class="mb-3">
+                        <label class="form-label">Ảnh sản phẩm (có thể chọn nhiều)</label>
+                        <input type="file" name="product_images[]" class="form-control" accept="image/jpeg,image/png,image/webp" multiple>
+                    </div>
 
                     <?php if (!$product): ?>
                     <div class="border rounded p-3 bg-light">
@@ -83,6 +87,35 @@
             </div>
             <button type="submit" class="btn btn-primary mt-3">Lưu sản phẩm</button>
         </form>
+        <?php if (!empty($product) && !empty($productImages)): ?>
+            <hr>
+            <h6 class="mb-3">Ảnh hiện có</h6>
+            <div class="row g-3">
+                <?php foreach ($productImages as $productImage): ?>
+                    <div class="col-md-3">
+                        <div class="border p-2">
+                            <img src="<?= BASE_URL ?>/uploads/products/<?= e(rawurlencode($productImage['image'])) ?>" class="img-thumbnail w-100 mb-2" alt="">
+                            <?php if ((int)$productImage['is_primary'] === 1): ?>
+                                <span class="badge bg-primary mb-2">Ảnh chính</span>
+                            <?php endif; ?>
+                            <form method="POST" action="<?= BASE_URL ?>/admin/product/setPrimaryImage/<?= e($productImage['id']) ?>/<?= e($product['id']) ?>" class="mb-2">
+                                <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                                <button type="submit" class="btn btn-sm btn-outline-primary w-100">Chọn ảnh chính</button>
+                            </form>
+                            <form method="POST" action="<?= BASE_URL ?>/admin/product/updateImageOrder/<?= e($productImage['id']) ?>/<?= e($product['id']) ?>" class="d-flex gap-2 mb-2">
+                                <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                                <input type="number" name="sort_order" min="0" value="<?= e($productImage['sort_order']) ?>" class="form-control form-control-sm" aria-label="Thứ tự ảnh">
+                                <button type="submit" class="btn btn-sm btn-secondary">Lưu</button>
+                            </form>
+                            <form method="POST" action="<?= BASE_URL ?>/admin/product/deleteImage/<?= e($productImage['id']) ?>/<?= e($product['id']) ?>" onsubmit="return confirm('Xóa ảnh này?')">
+                                <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                                <button type="submit" class="btn btn-sm btn-danger w-100">Xóa</button>
+                            </form>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
     </div>
 </div>
 

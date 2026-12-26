@@ -24,7 +24,12 @@ class CategoryController extends Controller {
             $description = trim($_POST['description']);
             $status = isset($_POST['status']) ? 1 : 0;
 
-            $this->categoryModel->create($name, $slug, $description, $status);
+            $categoryId = $this->categoryModel->create($name, $slug, $description, $status);
+            $this->logActivity('category.created', 'category', $categoryId, null, [
+                'name' => $name,
+                'slug' => $slug,
+                'status' => $status
+            ]);
             $this->redirect('admin/category');
         }
         $this->view('admin/categories/form', [
@@ -40,12 +45,24 @@ class CategoryController extends Controller {
         }
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $oldCategory = $this->categoryModel->getById($id);
             $name = trim($_POST['name']);
             $slug = $this->createSlug($name);
             $description = trim($_POST['description']);
             $status = isset($_POST['status']) ? 1 : 0;
 
             $this->categoryModel->update($id, $name, $slug, $description, $status);
+            if ($oldCategory) {
+                $this->logActivity('category.updated', 'category', $id, [
+                    'name' => $oldCategory['name'],
+                    'slug' => $oldCategory['slug'],
+                    'status' => (int)$oldCategory['status']
+                ], [
+                    'name' => $name,
+                    'slug' => $slug,
+                    'status' => $status
+                ]);
+            }
             $this->redirect('admin/category');
         }
 
@@ -60,8 +77,18 @@ class CategoryController extends Controller {
         if ($this->categoryModel->hasProducts($id)) {
             $_SESSION['category_notice'] = 'Không thể xóa danh mục vì vẫn còn sản phẩm thuộc danh mục này.';
         } else {
-            $this->categoryModel->delete($id);
-            $_SESSION['category_notice'] = 'Đã xóa danh mục.';
+            $category = $this->categoryModel->getById($id);
+            if ($category) {
+                $this->categoryModel->delete($id);
+                $this->logActivity('category.deleted', 'category', $id, [
+                    'name' => $category['name'],
+                    'slug' => $category['slug'],
+                    'status' => (int)$category['status']
+                ]);
+                $_SESSION['category_notice'] = 'Đã xóa danh mục.';
+            } else {
+                $_SESSION['category_notice'] = 'Không tìm thấy danh mục để xóa.';
+            }
         }
         $this->redirect('admin/category');
     }

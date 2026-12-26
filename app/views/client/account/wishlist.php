@@ -18,10 +18,44 @@
                 <div class="col-lg-3 col-md-4 col-6">
                     <div class="card h-100 border-0 shadow-sm product-card">
                         <a href="<?= BASE_URL ?>/product/detail/<?= e($product['id']) ?>">
-                            <img src="<?= BASE_URL ?>/uploads/products/<?= e($product['thumbnail']) ?>" class="card-img-top product-card-image" alt="<?= e($product['name']) ?>" onerror="this.onerror=null;this.src='<?= BASE_URL ?>/assets/client/placeholder.svg'">
+                            <div class="product-card-media">
+                                <?php
+                                $wishlistImages = [];
+                                foreach ($product['card_images'] ?? [] as $cardImage) {
+                                    if (!empty($cardImage)) {
+                                        $wishlistImages[] = BASE_URL . '/uploads/products/' . rawurlencode($cardImage);
+                                    }
+                                }
+                                if (empty($wishlistImages)) {
+                                    $wishlistImages[] = !empty($product['thumbnail'])
+                                        ? BASE_URL . '/uploads/products/' . rawurlencode($product['thumbnail'])
+                                        : BASE_URL . '/assets/client/placeholder.svg';
+                                }
+                                ?>
+                                <?php foreach ($wishlistImages as $imageIndex => $wishlistImage): ?>
+                                    <img src="<?= e($wishlistImage) ?>"
+                                         class="product-card-image product-card-hover-image<?= $imageIndex === 0 ? ' active' : '' ?>"
+                                         alt="<?= e($product['name']) ?>"
+                                         <?= $imageIndex > 0 ? 'loading="lazy"' : '' ?>
+                                         onerror="this.onerror=null;this.src='<?= BASE_URL ?>/assets/client/placeholder.svg'">
+                                <?php endforeach; ?>
+                            </div>
                         </a>
                         <div class="card-body d-flex flex-column">
                             <small class="text-muted"><?= e($product['category_name']) ?></small>
+                            <div class="product-card-hover-meta">
+                                <span class="product-card-label" aria-hidden="true"></span>
+                                <?php if (count($wishlistImages) > 1): ?>
+                                    <div class="product-card-thumbnails" aria-hidden="true">
+                                        <?php foreach ($wishlistImages as $imageIndex => $wishlistImage): ?>
+                                            <img class="product-card-thumbnail<?= $imageIndex === 0 ? ' active' : '' ?>"
+                                                 data-src="<?= e($wishlistImage) ?>"
+                                                 alt=""
+                                                 data-index="<?= e($imageIndex) ?>">
+                                        <?php endforeach; ?>
+                                    </div>
+                                <?php endif; ?>
+                            </div>
                             <h6 class="card-title fw-bold mt-1">
                                 <a href="<?= BASE_URL ?>/product/detail/<?= e($product['id']) ?>" class="text-dark text-decoration-none"><?= e($product['name']) ?></a>
                             </h6>

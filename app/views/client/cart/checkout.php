@@ -26,16 +26,41 @@
                         </div>
                         <div class="mb-4">
                             <label class="form-label fw-bold">Phương thức thanh toán</label>
-                            <div class="form-check">
-                                <input class="form-check-input" type="radio" name="payment_method" id="cod" value="COD" checked>
-                                <label class="form-check-label" for="cod">Thanh toán khi nhận hàng (COD)</label>
-                            </div>
-                            <div class="form-check">
-                                <input class="form-check-input" type="radio" name="payment_method" id="bank" value="BANKING">
-                                <label class="form-check-label" for="bank">Chuyển khoản ngân hàng</label>
-                            </div>
+                            <?php if (!array_filter($paymentOptions)): ?>
+                                <div class="alert alert-warning">Hiện chưa có phương thức thanh toán nào được bật. Vui lòng liên hệ cửa hàng.</div>
+                            <?php else: ?>
+                                <?php if ($paymentOptions['COD']): ?>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="payment_method" id="cod" value="COD" <?= $selectedPaymentMethod === 'COD' ? 'checked' : '' ?>>
+                                        <label class="form-check-label" for="cod">Thanh toán khi nhận hàng (COD)</label>
+                                    </div>
+                                <?php endif; ?>
+                                <?php if ($paymentOptions['QR_PAY']): ?>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="payment_method" id="qr-pay" value="QR_PAY" <?= $selectedPaymentMethod === 'QR_PAY' ? 'checked' : '' ?>>
+                                        <label class="form-check-label" for="qr-pay">QR Pay — chuyển khoản thủ công</label>
+                                    </div>
+                                    <div class="small text-muted ms-4 mb-2">
+                                        <?= e($paymentSettings['bank_name']) ?> · <?= e($paymentSettings['account_name']) ?>
+                                        · Tài khoản <?= e($paymentSettings['account_number']) ?>
+                                    </div>
+                                    <img
+                                        src="<?= BASE_URL ?>/uploads/payment/qr/<?= e($paymentSettings['image_filename']) ?>"
+                                        alt="Mã QR thanh toán TV Store"
+                                        class="img-thumbnail ms-4 mb-2"
+                                        style="max-width: 180px; max-height: 180px;">
+                                <?php endif; ?>
+                                <?php if ($paymentOptions['VNPAY']): ?>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="payment_method" id="vnpay" value="VNPAY" <?= $selectedPaymentMethod === 'VNPAY' ? 'checked' : '' ?>>
+                                        <label class="form-check-label" for="vnpay">VNPay Sandbox</label>
+                                    </div>
+                                <?php endif; ?>
+                            <?php endif; ?>
                         </div>
-                        <button type="submit" class="btn btn-dark btn-lg w-100 fw-bold">Xác nhận đặt hàng (<?= number_format($total) ?> đ)</button>
+                        <?php if (array_filter($paymentOptions)): ?>
+                            <button type="submit" class="btn btn-dark btn-lg w-100 fw-bold">Xác nhận đặt hàng (<?= number_format($total) ?> đ)</button>
+                        <?php endif; ?>
                     </form>
                 </div>
             </div>

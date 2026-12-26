@@ -35,7 +35,12 @@ class CouponModel extends Database {
 
     public function create($code, $type, $value, $minOrder, $expiryDate) {
         $sql = "INSERT INTO coupons (code, discount_type, discount_value, min_order, expiry_date) VALUES (?, ?, ?, ?, ?)";
-        return $this->execute($sql, [strtoupper($code), $type, $value, $minOrder, $expiryDate]);
+        $this->execute($sql, [strtoupper($code), $type, $value, $minOrder, $expiryDate]);
+        return $this->lastInsertId();
+    }
+
+    public function getById($id) {
+        return $this->queryOne('SELECT * FROM coupons WHERE id = ?', [$id]);
     }
 
     public function delete($id) {

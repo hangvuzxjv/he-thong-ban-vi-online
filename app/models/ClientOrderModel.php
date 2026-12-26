@@ -19,8 +19,15 @@ class ClientOrderModel extends Database {
         return $this->queryOne($sql, [strtoupper($code), $subtotal]);
     }
 
+    public function getOrderPaymentInfo($orderId) {
+        return $this->queryOne(
+            'SELECT total_money, payment_method FROM orders WHERE id = ?',
+            [$orderId]
+        );
+    }
+
     public function createOrder($data, $cartItems) {
-        if (!in_array($data['payment_method'] ?? '', ['COD', 'BANKING'], true)) {
+        if (!in_array($data['payment_method'] ?? '', ['COD', 'QR_PAY', 'VNPAY'], true)) {
             throw new DomainException('Phương thức thanh toán không hợp lệ.');
         }
 

@@ -26,7 +26,15 @@ class UserController extends Controller {
 
     public function toggle($id) {
         $this->requirePost();
-        $this->userModel->toggleStatus($id);
+        $user = $this->userModel->getById($id);
+        if ($user && $user['role'] !== 'admin') {
+            $this->userModel->toggleStatus($id);
+            $this->logActivity('user.status_toggled', 'user', $id, [
+                'status' => (int)$user['status']
+            ], [
+                'status' => (int)$user['status'] === 1 ? 0 : 1
+            ]);
+        }
         $this->redirect('admin/user');
     }
 }

@@ -15,10 +15,12 @@ class AccountController extends Controller {
 
         $notice = $_SESSION['order_notice'] ?? '';
         unset($_SESSION['order_notice']);
+        $paymentSettings = $this->model('PaymentSettingsModel')->getPublicQrSettings();
         $this->view('client/account/orders', [
             'title' => 'Lịch sử đơn hàng của tôi',
             'orders' => $orders,
             'notice' => $notice,
+            'paymentSettings' => $paymentSettings,
             'bankTransferDetails' => BANK_TRANSFER_DETAILS
         ]);
     }
@@ -44,6 +46,7 @@ class AccountController extends Controller {
             unset($_SESSION['user']);
             $this->redirect('login');
         }
+        $originalProfile = $profile;
 
         $error = '';
         $success = $_SESSION['profile_success'] ?? '';
@@ -69,6 +72,15 @@ class AccountController extends Controller {
                 $error = 'Họ tên hoặc số điện thoại quá dài.';
             } else {
                 $this->userModel->updateProfile($_SESSION['user']['id'], $fullname, $phone, $address);
+                $this->logActivity('user.profile_updated', 'user', $_SESSION['user']['id'], [
+                    'fullname' => $originalProfile['fullname'] ?? null,
+                    'phone' => $originalProfile['phone'] ?? null,
+                    'address' => $originalProfile['address'] ?? null
+                ], [
+                    'fullname' => $fullname,
+                    'phone' => $phone,
+                    'address' => $address
+                ]);
                 $_SESSION['user']['name'] = $fullname;
                 $_SESSION['profile_success'] = 'Cập nhật hồ sơ thành công.';
                 $this->redirect('account/profile');
@@ -100,15 +112,21 @@ class AccountController extends Controller {
                 $error = 'Mật khẩu mới phải có ít nhất 6 ký tự.';
             } elseif ($newPassword !== $confirmPassword) {
                 $error = 'Mật khẩu nhập lại không khớp.';
-            } elseif (!$this->userModel->changePassword(
-                $_SESSION['user']['id'],
-                $currentPassword,
-                $newPassword
-            )) {
-                $error = 'Mật khẩu hiện tại không chính xác.';
             } else {
-                $_SESSION['password_success'] = 'Đổi mật khẩu thành công.';
-                $this->redirect('account/password');
+                $passwordChangeResult = $this->userModel->changePassword(
+                    $_SESSION['user']['id'],
+                    $currentPassword,
+                    $newPassword
+                );
+                if ($passwordChangeResult === 'same_password') {
+                    $error = 'Mật khẩu mới không được trùng với mật khẩu hiện tại.';
+                } elseif (!$passwordChangeResult) {
+                    $error = 'Mật khẩu hiện tại không chính xác.';
+                } else {
+                    $this->logActivity('user.password_changed', 'user', $_SESSION['user']['id']);
+                    $_SESSION['password_success'] = 'Đổi mật khẩu thành công.';
+                    $this->redirect('account/password');
+                }
             }
         }
 
@@ -122,7 +140,11 @@ class AccountController extends Controller {
     public function cancel($id) {
         $this->requirePost();
         $orderModel = $this->model('OrderModel');
-        $cancelled = $orderModel->cancelPendingOrderForUser((int)$id, $_SESSION['user']['id']);
+        $transition = $orderModel->cancelPendingOrderForUser((int)$id, $_SESSION['user']['id']);
+        $cancelled = (bool)$transition;
+        if ($transition) {
+            $this->logActivity('order.cancelled_by_customer', 'order', (int)$id, $transition['old'], $transition['new']);
+        }
         $_SESSION['order_notice'] = $cancelled
             ? 'Đã hủy đơn hàng.'
             : 'Không thể hủy đơn hàng này vì đơn không còn ở trạng thái chờ xác nhận.';

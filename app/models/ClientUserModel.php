@@ -7,7 +7,8 @@ class ClientUserModel extends Database {
     public function register($fullname, $email, $password, $phone = '') {
         $hash = password_hash($password, PASSWORD_DEFAULT);
         $sql = "INSERT INTO users (fullname, email, password, phone, role, status) VALUES (?, ?, ?, ?, 'customer', 1)";
-        return $this->execute($sql, [$fullname, $email, $hash, $phone !== '' ? $phone : null]);
+        $this->execute($sql, [$fullname, $email, $hash, $phone !== '' ? $phone : null]);
+        return $this->lastInsertId();
     }
 
     public function getProfile($userId) {
@@ -31,6 +32,10 @@ class ClientUserModel extends Database {
             if (!$user || !password_verify($currentPassword, $user['password'])) {
                 $this->conn->rollBack();
                 return false;
+            }
+            if (password_verify($newPassword, $user['password'])) {
+                $this->conn->rollBack();
+                return 'same_password';
             }
 
             $passwordHash = password_hash($newPassword, PASSWORD_DEFAULT);

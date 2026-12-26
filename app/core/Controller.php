@@ -1,5 +1,7 @@
 <?php
 class Controller {
+    private $activityLoggerModel;
+
     public function model($model) {
         $modelPath = APP_ROOT . '/models/' . $model . '.php';
         if (file_exists($modelPath)) {
@@ -64,6 +66,38 @@ class Controller {
             http_response_code(405);
             exit('Phương thức không được hỗ trợ.');
         }
+    }
+
+    protected function logActivity($action, $objectType, $objectId, $oldValues = null, $newValues = null, $actorOverride = null) {
+        $actor = is_array($actorOverride)
+            ? $actorOverride
+            : ($_SESSION['user'] ?? []);
+        $actorId = filter_var($actor['id'] ?? null, FILTER_VALIDATE_INT);
+        $actorId = $actorId !== false && $actorId > 0 ? $actorId : null;
+        $actorRole = $actor['role'] ?? 'guest';
+        if (!is_string($actorRole) || !in_array($actorRole, ['admin', 'customer', 'client'], true)) {
+            $actorRole = 'guest';
+        }
+
+        $remoteAddress = $_SERVER['REMOTE_ADDR'] ?? null;
+        $ipAddress = is_string($remoteAddress) && filter_var($remoteAddress, FILTER_VALIDATE_IP)
+            ? $remoteAddress
+            : null;
+
+        if ($this->activityLoggerModel === null) {
+            $this->activityLoggerModel = $this->model('ActivityLogModel');
+        }
+
+        return $this->activityLoggerModel->record(
+            $actorId,
+            $actorRole,
+            $action,
+            $objectType,
+            is_scalar($objectId) ? (string)$objectId : null,
+            $oldValues,
+            $newValues,
+            $ipAddress
+        );
     }
 
     protected function queryString($key) {

@@ -8,13 +8,25 @@ class CouponController extends Controller {
 
     public function index() {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $this->couponModel->create(
-                trim($_POST['code']),
-                $_POST['discount_type'],
-                $_POST['discount_value'],
-                $_POST['min_order'],
-                $_POST['expiry_date']
+            $code = strtoupper(trim($_POST['code']));
+            $type = $_POST['discount_type'];
+            $value = $_POST['discount_value'];
+            $minOrder = $_POST['min_order'];
+            $expiryDate = $_POST['expiry_date'];
+            $couponId = $this->couponModel->create(
+                $code,
+                $type,
+                $value,
+                $minOrder,
+                $expiryDate
             );
+            $this->logActivity('coupon.created', 'coupon', $couponId, null, [
+                'code' => $code,
+                'discount_type' => $type,
+                'discount_value' => $value,
+                'min_order' => $minOrder,
+                'expiry_date' => $expiryDate
+            ]);
             $this->redirect('admin/coupon');
         }
 
@@ -34,7 +46,17 @@ class CouponController extends Controller {
 
     public function delete($id) {
         $this->requirePost();
-        $this->couponModel->delete($id);
+        $coupon = $this->couponModel->getById($id);
+        if ($coupon) {
+            $this->couponModel->delete($id);
+            $this->logActivity('coupon.deleted', 'coupon', $id, [
+                'code' => $coupon['code'],
+                'discount_type' => $coupon['discount_type'],
+                'discount_value' => $coupon['discount_value'],
+                'min_order' => $coupon['min_order'],
+                'expiry_date' => $coupon['expiry_date']
+            ]);
+        }
         $this->redirect('admin/coupon');
     }
 }

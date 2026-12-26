@@ -20,11 +20,27 @@
                     'refunded' => ['Đã hoàn tiền', 'bg-secondary']
                 ];
                 $paymentStatus = $paymentStatusLabels[$order['payment_status']] ?? ['Không rõ', 'bg-secondary'];
+                $paymentMethodLabels = [
+                    'COD' => 'COD',
+                    'BANKING' => 'Chuyển khoản (đơn cũ)',
+                    'QR_PAY' => 'QR Pay',
+                    'VNPAY' => 'VNPay'
+                ];
+                $orderStatusLabels = [
+                    'pending' => 'Chờ xác nhận',
+                    'confirmed' => 'Đã xác nhận',
+                    'completed' => 'Hoàn tất',
+                    'cancelled' => 'Đã hủy'
+                ];
                 ?>
-                <p><strong>Phương thức:</strong> <?= $order['payment_method'] === 'BANKING' ? 'Chuyển khoản' : 'COD' ?></p>
+                <p><strong>Phương thức:</strong> <?= e($paymentMethodLabels[$order['payment_method']] ?? $order['payment_method']) ?></p>
                 <p><strong>Thanh toán:</strong> <span class="badge <?= e($paymentStatus[1]) ?>"><?= e($paymentStatus[0]) ?></span></p>
+                <p><strong>Trạng thái đơn:</strong> <?= e($orderStatusLabels[$order['status']] ?? $order['status']) ?></p>
                 <?php if (!empty($order['paid_at'])): ?>
                     <p><strong>Thời điểm thanh toán:</strong> <?= e(date('d/m/Y H:i', strtotime($order['paid_at']))) ?></p>
+                <?php endif; ?>
+                <?php if (!empty($order['payment_reference'])): ?>
+                    <p><strong>Mã giao dịch:</strong> <?= e($order['payment_reference']) ?></p>
                 <?php endif; ?>
                 <?php if (!empty($order['payment_note'])): ?>
                     <p><strong>Ghi chú thanh toán:</strong> <?= nl2br(e($order['payment_note'])) ?></p>
@@ -40,7 +56,9 @@
         <div class="card shadow-sm mb-3">
             <div class="card-header fw-bold">Cập nhật thanh toán</div>
             <div class="card-body">
-                <?php if ($order['payment_status'] === 'unpaid'): ?>
+                <?php if ($order['payment_status'] === 'unpaid'
+                    && in_array($order['payment_method'], ['QR_PAY', 'BANKING'], true)
+                    && in_array($order['status'], ['pending', 'confirmed'], true)): ?>
                     <form method="POST" class="mb-3">
                         <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
                         <input type="hidden" name="action" value="confirm_payment">
@@ -48,6 +66,10 @@
                         <textarea id="confirm-payment-note" name="payment_note" class="form-control mb-2" rows="2" maxlength="2000"></textarea>
                         <button type="submit" class="btn btn-success w-100">Xác nhận đã nhận tiền</button>
                     </form>
+                <?php elseif ($order['payment_status'] === 'unpaid' && $order['payment_method'] === 'VNPAY'): ?>
+                    <p class="text-muted mb-0">VNPay cập nhật trạng thái thanh toán tự động sau khi xác thực kết quả giao dịch.</p>
+                <?php elseif ($order['payment_status'] === 'unpaid' && $order['payment_method'] === 'COD'): ?>
+                    <p class="text-muted mb-0">Thanh toán COD được ghi nhận khi đơn hàng hoàn tất.</p>
                 <?php elseif ($order['payment_status'] === 'paid'): ?>
                     <form method="POST">
                         <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
@@ -65,18 +87,47 @@
         <div class="card shadow-sm">
             <div class="card-header fw-bold">Cập nhật trạng thái</div>
             <div class="card-body">
-                <form method="POST">
-                    <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
-                    <input type="hidden" name="action" value="update_status">
-                    <select name="status" class="form-select mb-3">
-                        <option value="pending" <?= $order['status'] === 'pending' ? 'selected' : '' ?>>Chờ xác nhận</option>
-                        <option value="confirmed" <?= $order['status'] === 'confirmed' ? 'selected' : '' ?>>Đã xác nhận</option>
-                        <option value="shipping" <?= $order['status'] === 'shipping' ? 'selected' : '' ?>>Đang giao hàng</option>
-                        <option value="completed" <?= $order['status'] === 'completed' ? 'selected' : '' ?>>Đã giao</option>
-                        <option value="cancelled" <?= $order['status'] === 'cancelled' ? 'selected' : '' ?>>Hủy đơn</option>
-                    </select>
-                    <button type="submit" class="btn btn-success w-100">Lưu trạng thái</button>
-                </form>
+                <?php if ($order['status'] === 'pending'): ?>
+                    <?php if ($order['payment_status'] === 'refunded'): ?>
+                        <p class="small text-muted">Đơn đã hoàn tiền; hãy hủy đơn thay vì xác nhận.</p>
+                    <?php else: ?>
+                        <form method="POST" class="mb-2">
+                            <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                            <input type="hidden" name="action" value="update_status">
+                            <input type="hidden" name="status" value="confirmed">
+                            <button type="submit" class="btn btn-primary w-100">Xác nhận đơn hàng</button>
+                        </form>
+                    <?php endif; ?>
+                <?php elseif ($order['status'] === 'confirmed'): ?>
+                    <?php if ($order['payment_status'] !== 'refunded'
+                        && ($order['payment_status'] === 'paid' || $order['payment_method'] === 'COD')): ?>
+                        <form method="POST" class="mb-2">
+                            <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                            <input type="hidden" name="action" value="update_status">
+                            <input type="hidden" name="status" value="completed">
+                            <button type="submit" class="btn btn-primary w-100">Đánh dấu hoàn tất</button>
+                        </form>
+                    <?php elseif ($order['payment_status'] === 'refunded'): ?>
+                        <p class="small text-muted">Đơn đã hoàn tiền nên không thể hoàn tất; hãy hủy đơn nếu cần.</p>
+                    <?php else: ?>
+                        <p class="small text-muted">Xác nhận thanh toán trước khi hoàn tất đơn.</p>
+                    <?php endif; ?>
+                <?php else: ?>
+                    <p class="text-muted">Trạng thái giao hàng hiện tại: <strong><?= e($orderStatusLabels[$order['status']] ?? $order['status']) ?></strong></p>
+                <?php endif; ?>
+
+                <?php if (in_array($order['status'], ['pending', 'confirmed'], true)): ?>
+                    <?php if ($order['payment_status'] === 'paid'): ?>
+                        <p class="small text-muted mb-0">Cần hoàn tiền trước khi hủy đơn đã thanh toán.</p>
+                    <?php else: ?>
+                        <form method="POST" onsubmit="return confirm('Xác nhận hủy đơn và hoàn tồn kho?')">
+                            <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                            <input type="hidden" name="action" value="update_status">
+                            <input type="hidden" name="status" value="cancelled">
+                            <button type="submit" class="btn btn-outline-danger w-100">Hủy đơn hàng</button>
+                        </form>
+                    <?php endif; ?>
+                <?php endif; ?>
             </div>
         </div>
     </div>

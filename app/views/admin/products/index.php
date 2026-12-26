@@ -42,6 +42,10 @@
                     <input type="checkbox" class="form-check-input" id="out-of-stock" name="out_of_stock" value="1" <?= $filters['out_of_stock'] === '1' ? 'checked' : '' ?>>
                     <label class="form-check-label" for="out-of-stock">Hết hàng</label>
                 </div>
+                <div class="form-check">
+                    <input type="checkbox" class="form-check-input" id="low-stock" name="low_stock" value="1" <?= $filters['low_stock'] === '1' ? 'checked' : '' ?>>
+                    <label class="form-check-label" for="low-stock">Sắp hết (≤ 5)</label>
+                </div>
                 <button type="submit" class="btn btn-primary">Lọc</button>
                 <a href="<?= BASE_URL ?>/admin/product" class="btn btn-outline-secondary">Xóa lọc</a>
             </div>
