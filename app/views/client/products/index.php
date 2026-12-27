@@ -3,14 +3,6 @@ $activeFilters = [];
 if ($keyword !== '') {
     $activeFilters[] = 'Từ khóa: ' . $keyword;
 }
-if ($categoryId > 0) {
-    foreach ($categories as $category) {
-        if ((int)$category['id'] === (int)$categoryId) {
-            $activeFilters[] = 'Danh mục: ' . $category['name'];
-            break;
-        }
-    }
-}
 if ($minPrice !== null) {
     $activeFilters[] = 'Từ ' . number_format($minPrice) . ' đ';
 }
@@ -25,18 +17,38 @@ if (!empty($colorCode)) {
         }
     }
 }
-if ($availability !== 'all') {
-    $activeFilters[] = $availability === 'in_stock' ? 'Còn hàng' : 'Hết hàng';
+if (!empty($featuredOnly)) {
+    $activeFilters[] = 'Sản phẩm nổi bật';
 }
+if (!empty($flashSaleOnly)) {
+    $activeFilters[] = 'Đang flash sale';
+}
+$genderLabels = ['nam' => 'Ví nam', 'nu' => 'Ví nữ'];
+if (!empty($gender)) {
+    $activeFilters[] = 'Dành cho: ' . $genderLabels[$gender];
+}
+$hasActiveFilters = $keyword !== ''
+    || $minPrice !== null
+    || $maxPrice !== null
+    || $colorCode !== ''
+    || !empty($featuredOnly)
+    || !empty($flashSaleOnly)
+    || !empty($gender);
 require_once APP_ROOT . '/views/client/layouts/header.php';
-$listingTitle = $title;
-if ($categoryId > 0) {
-    foreach ($categories as $titleCategory) {
-        if ((int)$titleCategory['id'] === $categoryId) {
-            $listingTitle = $titleCategory['name'];
-            break;
-        }
-    }
+$clearSearchParams = array_filter([
+    'min_price' => $minPrice,
+    'max_price' => $maxPrice,
+    'color' => $colorCode,
+    'sort' => $sort !== 'newest' ? $sort : null,
+    'featured' => !empty($featuredOnly) ? '1' : null,
+    'flash_sale' => !empty($flashSaleOnly) ? '1' : null,
+    'gender' => $gender
+], static function ($value) {
+    return $value !== null && $value !== '';
+});
+$clearSearchUrl = BASE_URL . '/product';
+if ($clearSearchParams) {
+    $clearSearchUrl .= '?' . http_build_query($clearSearchParams);
 }
 ?>
 
@@ -58,17 +70,39 @@ if ($categoryId > 0) {
                 <nav class="store-breadcrumb" aria-label="Breadcrumb">
                     <a href="<?= BASE_URL ?>">Trang chủ</a>
                     <i class="bi bi-chevron-right" aria-hidden="true"></i>
-                    <?php if ($categoryId > 0): ?>
-                        <a href="<?= BASE_URL ?>/product">Tất cả sản phẩm</a>
-                        <i class="bi bi-chevron-right" aria-hidden="true"></i>
-                        <span aria-current="page"><?= e($listingTitle) ?></span>
-                    <?php else: ?>
-                        <span aria-current="page"><?= e($listingTitle) ?></span>
-                    <?php endif; ?>
+                    <span aria-current="page"><?= e($genderLabel ?: ($flashSaleOnly ? 'Đang flash sale' : ($featuredOnly ? 'Sản phẩm nổi bật' : 'Sản phẩm'))) ?></span>
                 </nav>
-                <h1 class="store-section-title"><?= e($listingTitle) ?></h1>
-                <p class="store-results-count"><?= number_format($totalResults) ?> sản phẩm</p>
+                <h1 class="store-section-title"><?= e($title ?? 'Tất cả sản phẩm') ?></h1>
+                <?php if ($keyword !== ''): ?>
+                    <p class="store-results-count">
+                        Kết quả cho '<?= e($keyword) ?>' (<?= number_format($totalResults) ?> sản phẩm)
+                        <a class="store-clear-search" href="<?= e($clearSearchUrl) ?>">Xóa tìm kiếm</a>
+                    </p>
+                <?php else: ?>
+                    <p class="store-results-count"><?= number_format($totalResults) ?> sản phẩm</p>
+                <?php endif; ?>
             </header>
+
+            <form method="GET" action="<?= BASE_URL ?>/product" class="store-listing-search product-search-form"
+                  role="search" data-product-search data-base-url="<?= e(BASE_URL) ?>" data-suggestions-url="<?= e(BASE_URL . '/product/suggestions') ?>">
+                <label class="visually-hidden" for="listing-product-search">Tìm kiếm sản phẩm</label>
+                <input id="listing-product-search" class="form-control" type="search" name="q"
+                       value="<?= e($keyword) ?>" placeholder="Tìm kiếm sản phẩm..." autocomplete="off"
+                       aria-controls="listing-search-suggestions">
+                <input type="hidden" name="min_price" value="<?= e($minPrice ?? '') ?>">
+                <input type="hidden" name="max_price" value="<?= e($maxPrice ?? '') ?>">
+                <input type="hidden" name="color" value="<?= e($colorCode) ?>">
+                <input type="hidden" name="sort" value="<?= e($sort) ?>">
+                <input type="hidden" name="gender" value="<?= e($gender) ?>">
+                <?php if (!empty($featuredOnly)): ?>
+                    <input type="hidden" name="featured" value="1">
+                <?php endif; ?>
+                <?php if (!empty($flashSaleOnly)): ?>
+                    <input type="hidden" name="flash_sale" value="1">
+                <?php endif; ?>
+                <button class="btn search-button" type="submit" aria-label="Tìm kiếm"><i class="bi bi-search" aria-hidden="true"></i></button>
+                <div id="listing-search-suggestions" class="search-suggestions" data-search-suggestions role="listbox" hidden></div>
+            </form>
 
             <div class="store-catalog-controls">
                 <button class="btn btn-outline-secondary store-mobile-filter-button d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#productFilterDrawer" aria-controls="productFilterDrawer">
@@ -77,33 +111,36 @@ if ($categoryId > 0) {
 
                 <div class="store-filterbar d-none d-lg-flex">
                     <details class="store-filter-dropdown">
-                        <summary>Danh mục <i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+                        <summary>DÀNH CHO <i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
                         <form method="GET" action="<?= BASE_URL ?>/product" class="store-filter-dropdown-panel">
                             <input type="hidden" name="q" value="<?= e($keyword) ?>">
                             <input type="hidden" name="min_price" value="<?= e($minPrice ?? '') ?>">
                             <input type="hidden" name="max_price" value="<?= e($maxPrice ?? '') ?>">
                             <input type="hidden" name="color" value="<?= e($colorCode) ?>">
-                            <input type="hidden" name="stock" value="<?= e($availability) ?>">
                             <input type="hidden" name="sort" value="<?= e($sort) ?>">
+                            <?php if (!empty($featuredOnly)): ?><input type="hidden" name="featured" value="1"><?php endif; ?>
+                            <?php if (!empty($flashSaleOnly)): ?><input type="hidden" name="flash_sale" value="1"><?php endif; ?>
                             <fieldset>
-                                <legend class="visually-hidden">Lọc theo danh mục</legend>
-                                <label><input type="radio" name="cat" value="0" <?= $categoryId === 0 ? 'checked' : '' ?>> Tất cả danh mục</label>
-                                <?php foreach ($categories as $filterCategory): ?>
-                                    <label><input type="radio" name="cat" value="<?= e($filterCategory['id']) ?>" <?= $categoryId === (int)$filterCategory['id'] ? 'checked' : '' ?>> <?= e($filterCategory['name']) ?></label>
+                                <legend class="visually-hidden">Lọc theo đối tượng</legend>
+                                <?php foreach (['' => 'Tất cả', 'nam' => 'Ví nam', 'nu' => 'Ví nữ'] as $genderValue => $genderOption): ?>
+                                    <label>
+                                        <input type="radio" name="gender" value="<?= e($genderValue) ?>" <?= $gender === $genderValue ? 'checked' : '' ?>>
+                                        <?= e($genderOption) ?>
+                                    </label>
                                 <?php endforeach; ?>
                             </fieldset>
                             <button type="submit" class="btn btn-primary btn-sm">Áp dụng</button>
                         </form>
                     </details>
-
                     <details class="store-filter-dropdown">
-                        <summary>Giá <i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+                        <summary>Giá sản phẩm <i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
                         <form method="GET" action="<?= BASE_URL ?>/product" class="store-filter-dropdown-panel">
                             <input type="hidden" name="q" value="<?= e($keyword) ?>">
-                            <input type="hidden" name="cat" value="<?= e($categoryId) ?>">
+                            <input type="hidden" name="gender" value="<?= e($gender) ?>">
                             <input type="hidden" name="color" value="<?= e($colorCode) ?>">
-                            <input type="hidden" name="stock" value="<?= e($availability) ?>">
                             <input type="hidden" name="sort" value="<?= e($sort) ?>">
+                            <?php if (!empty($featuredOnly)): ?><input type="hidden" name="featured" value="1"><?php endif; ?>
+                            <?php if (!empty($flashSaleOnly)): ?><input type="hidden" name="flash_sale" value="1"><?php endif; ?>
                             <label for="desktop-min-price">Giá từ</label>
                             <input id="desktop-min-price" type="number" name="min_price" min="0" class="form-control form-control-sm" value="<?= e($minPrice ?? '') ?>" placeholder="Từ">
                             <label for="desktop-max-price">Đến giá</label>
@@ -116,11 +153,12 @@ if ($categoryId > 0) {
                         <summary>Màu sắc <i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
                         <form method="GET" action="<?= BASE_URL ?>/product" class="store-filter-dropdown-panel store-filter-color-panel">
                             <input type="hidden" name="q" value="<?= e($keyword) ?>">
-                            <input type="hidden" name="cat" value="<?= e($categoryId) ?>">
                             <input type="hidden" name="min_price" value="<?= e($minPrice ?? '') ?>">
                             <input type="hidden" name="max_price" value="<?= e($maxPrice ?? '') ?>">
-                            <input type="hidden" name="stock" value="<?= e($availability) ?>">
+                            <input type="hidden" name="gender" value="<?= e($gender) ?>">
                             <input type="hidden" name="sort" value="<?= e($sort) ?>">
+                            <?php if (!empty($featuredOnly)): ?><input type="hidden" name="featured" value="1"><?php endif; ?>
+                            <?php if (!empty($flashSaleOnly)): ?><input type="hidden" name="flash_sale" value="1"><?php endif; ?>
                             <fieldset>
                                 <legend class="visually-hidden">Lọc theo màu sắc</legend>
                                 <label><input type="radio" name="color" value="" <?= $colorCode === '' ? 'checked' : '' ?>> Tất cả màu</label>
@@ -133,16 +171,38 @@ if ($categoryId > 0) {
                             <button type="submit" class="btn btn-primary btn-sm">Áp dụng</button>
                         </form>
                     </details>
-                    <a class="store-clear-all" href="<?= BASE_URL ?>/product">Xóa tất cả</a>
+                    <?php if ($hasActiveFilters): ?>
+                        <a class="store-clear-all" href="<?= BASE_URL ?>/product">
+                            <i class="bi bi-x-lg" aria-hidden="true"></i> Xóa tất cả
+                        </a>
+                    <?php endif; ?>
+                    <form method="GET" action="<?= BASE_URL ?>/product" class="d-flex align-items-center gap-2">
+                        <input type="hidden" name="q" value="<?= e($keyword) ?>">
+                        <input type="hidden" name="min_price" value="<?= e($minPrice ?? '') ?>">
+                        <input type="hidden" name="max_price" value="<?= e($maxPrice ?? '') ?>">
+                        <input type="hidden" name="color" value="<?= e($colorCode) ?>">
+                        <input type="hidden" name="sort" value="<?= e($sort) ?>">
+                        <input type="hidden" name="gender" value="<?= e($gender) ?>">
+                        <?php if (!empty($featuredOnly)): ?><input type="hidden" name="featured" value="1"><?php endif; ?>
+                        <label class="small text-nowrap">
+                            <input type="checkbox" name="flash_sale" value="1" <?= !empty($flashSaleOnly) ? 'checked' : '' ?> onchange="this.form.submit()">
+                            Đang flash sale
+                        </label>
+                    </form>
                 </div>
 
                 <form method="GET" action="<?= BASE_URL ?>/product" class="store-sort-form">
                     <input type="hidden" name="q" value="<?= e($keyword) ?>">
-                    <input type="hidden" name="cat" value="<?= e($categoryId) ?>">
                     <input type="hidden" name="min_price" value="<?= e($minPrice ?? '') ?>">
                     <input type="hidden" name="max_price" value="<?= e($maxPrice ?? '') ?>">
                     <input type="hidden" name="color" value="<?= e($colorCode) ?>">
-                    <input type="hidden" name="stock" value="<?= e($availability) ?>">
+                    <input type="hidden" name="gender" value="<?= e($gender) ?>">
+                    <?php if (!empty($featuredOnly)): ?>
+                        <input type="hidden" name="featured" value="1">
+                    <?php endif; ?>
+                    <?php if (!empty($flashSaleOnly)): ?>
+                        <input type="hidden" name="flash_sale" value="1">
+                    <?php endif; ?>
                     <label for="product-sort">Sắp xếp</label>
                     <select id="product-sort" name="sort" class="form-select form-select-sm" onchange="this.form.submit()">
                         <option value="newest" <?= $sort === 'newest' ? 'selected' : '' ?>>Mới nhất</option>
@@ -168,12 +228,12 @@ if ($categoryId > 0) {
                     <div class="empty-state-icon mb-3"><i class="bi bi-search" aria-hidden="true"></i></div>
                     <h2 class="h5 fw-bold">Chưa tìm thấy sản phẩm phù hợp</h2>
                     <p class="text-muted mb-3">Hãy thử đổi từ khóa hoặc bộ lọc để xem thêm mẫu ví.</p>
-                    <a href="<?= BASE_URL ?>/product" class="btn btn-primary">Xóa lọc</a>
+                    <a href="<?= BASE_URL ?>/product" class="btn btn-primary">Xem tất cả sản phẩm</a>
                 </div>
             <?php else: ?>
                 <div class="row g-3 product-grid">
                     <?php foreach ($products as $productCard): ?>
-                        <div class="col-6 col-lg-3">
+                        <div class="col-6 col-md-4 col-lg-3">
                             <?php require APP_ROOT . '/views/client/partials/product-card.php'; ?>
                         </div>
                     <?php endforeach; ?>
@@ -183,12 +243,13 @@ if ($categoryId > 0) {
                     <?php
                     $paginationParams = [
                         'q' => $keyword,
-                        'cat' => $categoryId,
                         'min_price' => $minPrice,
                         'max_price' => $maxPrice,
                         'color' => $colorCode,
-                        'stock' => $availability,
-                        'sort' => $sort
+                        'sort' => $sort,
+                        'gender' => $gender,
+                        'featured' => !empty($featuredOnly) ? '1' : null,
+                        'flash_sale' => !empty($flashSaleOnly) ? '1' : null
                     ];
                     ?>
                     <nav class="mt-4" aria-label="Phân trang sản phẩm">
@@ -210,15 +271,6 @@ if ($categoryId > 0) {
             <?php endif; ?>
         </main>
     </div>
-</div>
-
-<div class="store-contact-floats" aria-label="Liên hệ nhanh">
-    <a href="#zalo-placeholder" aria-label="Liên hệ qua Zalo (cập nhật liên kết sau)">
-        <i class="bi bi-chat-dots-fill" aria-hidden="true"></i><span>Zalo</span>
-    </a>
-    <a href="#messenger-placeholder" aria-label="Liên hệ qua Messenger (cập nhật liên kết sau)">
-        <i class="bi bi-messenger" aria-hidden="true"></i><span>Messenger</span>
-    </a>
 </div>
 
 <?php require_once APP_ROOT . '/views/client/layouts/footer.php'; ?>

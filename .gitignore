@@ -1,10 +1,29 @@
-﻿/app/config/database.php
+# Local and private configuration
+/app/config/database.php
 /app/config/config.local.php
-/public/uploads/products/*
-!/public/uploads/products/.gitkeep
-/public/uploads/banners/*
-/public/uploads/payment/qr/*
+.env
+.env.*
+!.env.example
+
+# Generated or private files
+*.log
+*.tmp
+*.bak
+*.backup
+*.old
+*.zip
+*.rar
+*.7z
+
+# Operating system and editor files
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
+
+# Demo media in public/uploads/products is tracked deliberately.
+# Runtime uploads and generated files are excluded locally.
+/public/uploads/products/*
+!/public/uploads/products/.gitkeep
+/public/uploads/banners/*
+/public/uploads/payment/qr/*

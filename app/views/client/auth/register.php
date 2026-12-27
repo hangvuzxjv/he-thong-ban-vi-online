@@ -9,6 +9,7 @@
             <?php endif; ?>
             <form method="POST">
                 <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                <input type="hidden" name="redirect" value="<?= e($redirect ?? '') ?>">
                 <div class="mb-3">
                     <label class="form-label">Họ và tên</label>
                     <input type="text" name="fullname" class="form-control" required value="<?= e($oldInput['fullname'] ?? '') ?>">
@@ -19,7 +20,7 @@
                 </div>
                 <div class="mb-3">
                     <label class="form-label">Số điện thoại</label>
-                    <input type="text" name="phone" class="form-control" required value="<?= e($oldInput['phone'] ?? '') ?>">
+                    <input type="text" name="phone" inputmode="tel" autocomplete="tel" pattern="(?:0|\+84)(?:3[2-9]|5[25689]|7[06789]|8[1-9]|9[0-46-9])[0-9]{7}" title="Số di động Việt Nam bắt đầu bằng 0 hoặc +84, viết liền" class="form-control" required value="<?= e($oldInput['phone'] ?? '') ?>">
                 </div>
                 <div class="mb-3">
                     <label class="form-label">Mật khẩu</label>
@@ -32,7 +33,7 @@
                 <button type="submit" class="btn btn-warning w-100 fw-bold">Tạo tài khoản</button>
             </form>
             <div class="text-center mt-3 small">
-                Đã có tài khoản? <a href="<?= BASE_URL ?>/auth/login">Đăng nhập</a>
+                Đã có tài khoản? <a href="<?= BASE_URL ?>/auth/login<?= !empty($redirect) ? '?redirect=' . rawurlencode($redirect) : '' ?>">Đăng nhập</a>
             </div>
         </div>
     </div>

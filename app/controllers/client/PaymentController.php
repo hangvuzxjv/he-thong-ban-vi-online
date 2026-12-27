@@ -9,15 +9,32 @@ class PaymentController extends Controller {
         $message = 'Không thể xác thực kết quả thanh toán VNPay.';
         $orderId = null;
         $orderModel = null;
+        $signatureDiagnostics = null;
+        $signatureValid = $gateway->verifyResponse(
+            $_GET,
+            $config['hash_secret'],
+            $signatureDiagnostics
+        );
+        if (!$signatureValid && APP_DEBUG && is_array($signatureDiagnostics)) {
+            $diagnosticJson = json_encode(
+                $signatureDiagnostics,
+                JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE
+            );
+            if (is_string($diagnosticJson)) {
+                error_log('VNPay signature verification failed: ' . $diagnosticJson);
+            }
+        }
 
-        if ($gateway->verifyResponse($_GET, $config['hash_secret'])
+        if ($signatureValid
             && is_string($_GET['vnp_TmnCode'] ?? null)
             && hash_equals($config['tmn_code'], $_GET['vnp_TmnCode'])
-            && ($_GET['vnp_CurrCode'] ?? '') === 'VND'
-            && ($_GET['vnp_Version'] ?? '') === '2.1.0'
+            && (!array_key_exists('vnp_CurrCode', $_GET)
+                || (is_string($_GET['vnp_CurrCode']) && $_GET['vnp_CurrCode'] === 'VND'))
+            && (!array_key_exists('vnp_Version', $_GET)
+                || (is_string($_GET['vnp_Version']) && $_GET['vnp_Version'] === '2.1.0'))
             && is_string($_GET['vnp_TxnRef'] ?? null)
-            && preg_match('/\A[1-9]\d{0,9}\z/', $_GET['vnp_TxnRef'])) {
-            $orderId = (int)$_GET['vnp_TxnRef'];
+            && preg_match('/\A([1-9]\d{0,9})(?:-[a-f0-9]{16})?\z/', $_GET['vnp_TxnRef'], $txnRefMatch)) {
+            $orderId = (int)$txnRefMatch[1];
             if (($_GET['vnp_ResponseCode'] ?? '') === '00'
                 && ($_GET['vnp_TransactionStatus'] ?? '') === '00'
                 && is_string($_GET['vnp_Amount'] ?? null)
@@ -54,7 +71,35 @@ class PaymentController extends Controller {
                     $message = 'Số tiền thanh toán VNPay không hợp lệ.';
                 }
             } else {
-                $message = 'Giao dịch VNPay chưa hoàn tất.';
+                $responseCode = $_GET['vnp_ResponseCode'] ?? null;
+                $transactionStatus = $_GET['vnp_TransactionStatus'] ?? null;
+                $validFailureCodes = is_string($responseCode)
+                    && preg_match('/\A\d{2}\z/', $responseCode)
+                    && is_string($transactionStatus)
+                    && preg_match('/\A\d{2}\z/', $transactionStatus)
+                    && ($responseCode !== '00' || $transactionStatus !== '00');
+
+                if ($validFailureCodes) {
+                    $orderModel = $this->model('OrderModel');
+                    $failureTransition = $orderModel->cancelFailedVnpayOrder($orderId);
+                    if ($failureTransition['status'] === 'cancelled') {
+                        $this->logActivity(
+                            'order.vnpay_failed_cancelled',
+                            'order',
+                            $orderId,
+                            $failureTransition['old'],
+                            $failureTransition['new']
+                        );
+                    }
+                    if (in_array($failureTransition['status'], ['cancelled', 'already_cancelled'], true)) {
+                        $status = 'warning';
+                        $message = 'Thanh toán thất bại, đơn đã được hủy, bạn có thể đặt lại';
+                    } else {
+                        $message = 'Giao dịch VNPay chưa hoàn tất.';
+                    }
+                } else {
+                    $message = 'Giao dịch VNPay chưa hoàn tất.';
+                }
             }
         }
 
@@ -64,8 +109,7 @@ class PaymentController extends Controller {
             $isOwner = isset($_SESSION['user']['id'])
                 && $retryOrder
                 && (int)$retryOrder['user_id'] === (int)$_SESSION['user']['id'];
-            $hasGuestSession = !empty($_SESSION['vnpay_orders'][$orderId]);
-            $canRetry = $retryOrder && ($isOwner || $hasGuestSession);
+            $canRetry = $retryOrder && $isOwner;
         } else {
             $canRetry = false;
         }
@@ -90,13 +134,25 @@ class PaymentController extends Controller {
             exit('Không tìm thấy đơn thanh toán.');
         }
 
+        $userId = filter_var($_SESSION['user']['id'] ?? null, FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 1]
+        ]);
+        $user = $userId === false
+            ? false
+            : $this->model('ClientUserModel')->getActiveCustomerForCheckout((int)$userId);
+        if (!$user) {
+            unset($_SESSION['user']);
+            $loginUrl = BASE_URL . '/auth/login?redirect='
+                . rawurlencode($this->internalRoutePath('account/orders'));
+            header('Location: ' . $loginUrl);
+            exit();
+        }
+
         $orderModel = $this->model('OrderModel');
         $order = $orderModel->getVnpayOrderForRetry($id);
         $isOwner = $order
-            && isset($_SESSION['user']['id'])
-            && (int)$order['user_id'] === (int)$_SESSION['user']['id'];
-        $hasGuestSession = $order && !empty($_SESSION['vnpay_orders'][$id]);
-        if (!$order || (!$isOwner && !$hasGuestSession)) {
+            && (int)$order['user_id'] === (int)$user['id'];
+        if (!$order || !$isOwner) {
             http_response_code(404);
             exit('Không tìm thấy đơn thanh toán.');
         }
@@ -109,9 +165,10 @@ class PaymentController extends Controller {
         require_once APP_ROOT . '/core/VnpayGateway.php';
         $settingsModel = $this->model('PaymentSettingsModel');
         $gateway = new VnpayGateway();
+        $txnRef = $id . '-' . bin2hex(random_bytes(8));
         $paymentUrl = $gateway->createPaymentUrl(
             $settingsModel->getVnpayConfig(),
-            $id,
+            $txnRef,
             $order['total_money'],
             $ipAddress
         );

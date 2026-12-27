@@ -44,22 +44,15 @@ INSERT INTO `product_variants` (`id`, `product_id`, `color_name`, `color_code`, 
   (21, 11, 'Nâu', '#805333', 21), (22, 11, 'Đen', '#202020', 18),
   (23, 12, 'Đen', '#202020', 13), (24, 12, 'Xanh navy', '#23354D', 10);
 
-INSERT INTO `coupons`
-  (`id`, `code`, `discount_type`, `discount_value`, `min_order`, `expiry_date`, `status`, `usage_count`, `usage_limit`)
-VALUES
-  (1, 'DEMO30K', 'fixed', 30000, 200000, '2027-12-31', 1, 1, 50),
-  (2, 'HETHAN20', 'percent', 20, 300000, '2025-12-31', 1, 0, 100),
-  (3, 'TAT10K', 'fixed', 10000, 100000, '2027-06-30', 0, 0, 20);
-
 INSERT INTO `orders`
-  (`id`, `user_id`, `coupon_id`, `customer_name`, `phone`, `shipping_address`, `total_money`, `discount_amount`, `payment_method`, `payment_status`, `paid_at`, `payment_note`, `status`, `stock_restocked`, `created_at`)
+  (`id`, `user_id`, `customer_name`, `phone`, `shipping_address`, `total_money`, `payment_method`, `payment_status`, `paid_at`, `payment_note`, `status`, `stock_restocked`, `created_at`)
 VALUES
-  (1, 2, NULL, 'Nguyễn Minh Anh', '0912345678', 'Ninh Kiều, Cần Thơ', 449000, 0, 'COD', 'unpaid', NULL, NULL, 'pending', 0, DATE_SUB(NOW(), INTERVAL 2 HOUR)),
-  (2, 2, 1, 'Nguyễn Minh Anh', '0912345678', 'Ninh Kiều, Cần Thơ', 469000, 30000, 'BANKING', 'unpaid', NULL, 'Đang chờ xác nhận chuyển khoản.', 'confirmed', 0, DATE_SUB(NOW(), INTERVAL 1 DAY)),
-  (3, 2, NULL, 'Nguyễn Minh Anh', '0912345678', 'Ninh Kiều, Cần Thơ', 559000, 0, 'BANKING', 'paid', DATE_SUB(NOW(), INTERVAL 20 HOUR), 'Đã nhận chuyển khoản.', 'shipping', 0, DATE_SUB(NOW(), INTERVAL 2 DAY)),
-  (4, 2, NULL, 'Nguyễn Minh Anh', '0912345678', 'Ninh Kiều, Cần Thơ', 269000, 0, 'COD', 'paid', DATE_SUB(NOW(), INTERVAL 1 DAY), 'Thu tiền khi giao hàng.', 'completed', 0, DATE_SUB(NOW(), INTERVAL 4 DAY)),
-  (5, 2, NULL, 'Nguyễn Minh Anh', '0912345678', 'Ninh Kiều, Cần Thơ', 619000, 0, 'COD', 'unpaid', NULL, 'Khách hủy trước khi giao.', 'cancelled', 1, DATE_SUB(NOW(), INTERVAL 5 DAY)),
-  (6, 2, NULL, 'Nguyễn Minh Anh', '0912345678', 'Ninh Kiều, Cần Thơ', 1378000, 0, 'BANKING', 'refunded', DATE_SUB(NOW(), INTERVAL 8 DAY), 'Đã hoàn tiền theo yêu cầu khách hàng.', 'completed', 0, DATE_SUB(NOW(), INTERVAL 10 DAY));
+  (1, 2, 'Nguyễn Minh Anh', '0912345678', 'Ninh Kiều, Cần Thơ', 449000, 'COD', 'unpaid', NULL, NULL, 'pending', 0, DATE_SUB(NOW(), INTERVAL 2 HOUR)),
+  (2, 2, 'Nguyễn Minh Anh', '0912345678', 'Ninh Kiều, Cần Thơ', 499000, 'BANKING', 'unpaid', NULL, 'Đang chờ xác nhận chuyển khoản.', 'confirmed', 0, DATE_SUB(NOW(), INTERVAL 1 DAY)),
+  (3, 2, 'Nguyễn Minh Anh', '0912345678', 'Ninh Kiều, Cần Thơ', 559000, 'BANKING', 'paid', DATE_SUB(NOW(), INTERVAL 20 HOUR), 'Đã nhận chuyển khoản.', 'shipping', 0, DATE_SUB(NOW(), INTERVAL 2 DAY)),
+  (4, 2, 'Nguyễn Minh Anh', '0912345678', 'Ninh Kiều, Cần Thơ', 269000, 'COD', 'paid', DATE_SUB(NOW(), INTERVAL 1 DAY), 'Thu tiền khi giao hàng.', 'completed', 0, DATE_SUB(NOW(), INTERVAL 4 DAY)),
+  (5, 2, 'Nguyễn Minh Anh', '0912345678', 'Ninh Kiều, Cần Thơ', 619000, 'COD', 'unpaid', NULL, 'Khách hủy trước khi giao.', 'cancelled', 1, DATE_SUB(NOW(), INTERVAL 5 DAY)),
+  (6, 2, 'Nguyễn Minh Anh', '0912345678', 'Ninh Kiều, Cần Thơ', 1378000, 'BANKING', 'refunded', DATE_SUB(NOW(), INTERVAL 8 DAY), 'Đã hoàn tiền theo yêu cầu khách hàng.', 'completed', 0, DATE_SUB(NOW(), INTERVAL 10 DAY));
 
 INSERT INTO `order_details` (`id`, `order_id`, `variant_id`, `quantity`, `price`, `custom_note`) VALUES
   (1, 1, 1, 1, 449000, NULL),

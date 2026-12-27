@@ -1,16 +1,27 @@
 <?php
+require_once __DIR__.'/OrderFlow.php';
 class Database {
     protected $conn;
 
-    public function __construct() {
+    public function __construct(?PDO $connection = null) {
+        if ($connection !== null) {
+            $this->conn = $connection;
+            return;
+        }
         try {
-            $dsn = "mysql:host=" . DB_HOST . ";dbname=" . DB_NAME . ";charset=utf8mb4";
+            $port = preg_match('/\A\d+\z/', (string)DB_PORT) === 1 ? (int)DB_PORT : 3306;
+            $dsn = "mysql:host=" . DB_HOST . ";port=" . $port . ";dbname=" . DB_NAME . ";charset=utf8mb4";
             $this->conn = new PDO($dsn, DB_USER, DB_PASS, [
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
             ]);
+            $this->conn->exec("SET time_zone = '+07:00'");
         } catch (PDOException $e) {
-            die("Lỗi kết nối CSDL: " . $e->getMessage());
+            if (defined('APP_DEBUG') && APP_DEBUG) {
+                die("Lỗi kết nối CSDL: " . $e->getMessage());
+            }
+            http_response_code(500);
+            die("Không thể kết nối cơ sở dữ liệu lúc này.");
         }
     }
 

@@ -1,7 +1,7 @@
 <?php require_once APP_ROOT . '/views/admin/layouts/header.php'; ?>
 
 <?php
-$statusLabels = [
+$statusLabels = OrderFlow::STATES + [
     'pending' => 'Chờ xác nhận',
     'confirmed' => 'Đã xác nhận',
     'completed' => 'Hoàn tất',
@@ -10,7 +10,7 @@ $statusLabels = [
 $paymentStatusLabels = [
     'unpaid' => 'Chưa thanh toán',
     'paid' => 'Đã thanh toán',
-    'refunded' => 'Đã hoàn tiền'
+    'refund_pending'=>'Chờ hoàn tiền','failed'=>'Thất bại','awaiting'=>'Chờ thanh toán','refunded' => 'Đã hoàn tiền'
 ];
 $statusCounts = array_fill_keys(array_keys($statusLabels), 0);
 foreach ($stats['status_counts'] as $statusCount) {
@@ -42,6 +42,12 @@ $chartData = json_encode(
 ?>
 
 <h4 class="mb-4"><?= e($title) ?></h4>
+<details class="mb-4 border rounded bg-white p-3">
+<summary class="fw-bold">Đối soát toàn kỳ · Thực thu trừ tiền đã hoàn <?= number_format($stats['totals']['net']) ?> đ</summary>
+<div class="row g-3 mt-1">
+<?php foreach(['gross'=>'Giá trị đơn đặt','collected'=>'Tổng đã thu','outstanding'=>'Chưa thanh toán','refunded'=>'Đã hoàn tiền','awaiting_refund'=>'Đang chờ hoàn tiền','cancelled'=>'Đã hủy','returned'=>'Đã hoàn hàng','fraud'=>'Bom hàng đã xác minh'] as $k=>$label): ?>
+<div class="col-6 col-lg-3"><div class="small text-muted"><?= e($label) ?></div><strong><?= number_format((int)$stats['totals'][$k]) ?> đ</strong></div><?php endforeach ?>
+</div><p class="small mt-2 mb-0">Các nhóm có thể trùng nhau. Số thực thu còn bao gồm tiền chờ hoàn.</p></details>
 
 <div class="row g-3 mb-4">
     <div class="col-sm-6 col-xl-3">
@@ -69,6 +75,29 @@ $chartData = json_encode(
         </div></div>
     </div>
 </div>
+
+<?php if (!empty($currentFlashSale)): ?>
+    <?php
+    $flashQuota = (int)$currentFlashSale['summary']['quota'];
+    $flashSold = (int)$currentFlashSale['summary']['sold'];
+    $flashProgress = $flashQuota > 0 ? min(100, (int)floor($flashSold * 100 / $flashQuota)) : 0;
+    ?>
+    <div class="card border-dark mb-4">
+        <div class="card-header bg-dark text-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <strong><i class="bi bi-lightning-charge-fill me-1" aria-hidden="true"></i>Flash sale đang chạy: <?= e($currentFlashSale['sale']['name']) ?></strong>
+            <a href="<?= BASE_URL ?>/admin/flashSale" class="btn btn-sm btn-light">Quản lý flash sale</a>
+        </div>
+        <div class="card-body">
+            <div class="d-flex justify-content-between mb-2">
+                <span>Đã bán <?= number_format($flashSold) ?> / <?= number_format($flashQuota) ?></span>
+                <span data-flash-countdown="<?= e($currentFlashSale['sale']['seconds_remaining']) ?>"></span>
+            </div>
+            <div class="progress" role="progressbar" aria-label="Tiến độ flash sale" aria-valuenow="<?= e($flashProgress) ?>" aria-valuemin="0" aria-valuemax="100">
+                <div class="progress-bar bg-danger" style="width: <?= e($flashProgress) ?>%"></div>
+            </div>
+        </div>
+    </div>
+<?php endif; ?>
 
 <div class="row g-3 mb-4">
     <?php foreach ([
@@ -127,8 +156,8 @@ $chartData = json_encode(
     <div class="col-xl-6">
         <div class="card h-100">
             <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
-                <span>Sắp hết hàng (tồn kho ≤ 5)</span>
-                <a class="btn btn-sm btn-light" href="<?= BASE_URL ?>/admin/product?low_stock=1">Xem tất cả</a>
+                <span>Sắp hết hàng (tồn kho ≤ <?= e($stats['inventory_threshold']) ?>)</span>
+                <a class="btn btn-sm btn-light" href="<?= BASE_URL ?>/admin/inventory?status=low">Xem tồn kho</a>
             </div>
             <div class="card-body">
                 <table class="table table-bordered table-hover align-middle">
@@ -144,7 +173,7 @@ $chartData = json_encode(
                                 <td class="text-danger fw-bold"><?= e($item['stock_quantity']) ?></td>
                                 <td>
                                     <a class="btn btn-sm btn-success text-nowrap"
-                                       href="<?= BASE_URL ?>/admin/product/variants/<?= e($item['product_id']) ?>">
+                                       href="<?= BASE_URL ?>/admin/inventory/import?product_id=<?= e($item['product_id']) ?>">
                                         <i class="bi bi-box-seam" aria-hidden="true"></i> Nhập thêm
                                     </a>
                                 </td>
@@ -231,6 +260,18 @@ $chartData = json_encode(
             datasets: [{ label: 'Doanh thu (đ)', data: dashboardData.paymentValues, backgroundColor: '#d9412e' }]
         },
         options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+    });
+    document.querySelectorAll('[data-flash-countdown]').forEach(function (element) {
+        var remaining = Number(element.dataset.flashCountdown) || 0;
+        function updateCountdown() {
+            var hours = Math.floor(remaining / 3600);
+            var minutes = Math.floor((remaining % 3600) / 60);
+            var seconds = remaining % 60;
+            element.textContent = 'Còn ' + hours + ' giờ ' + minutes + ' phút ' + seconds + ' giây';
+            if (remaining > 0) remaining -= 1;
+        }
+        updateCountdown();
+        window.setInterval(updateCountdown, 1000);
     });
 </script>
 

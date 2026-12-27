@@ -5,8 +5,7 @@ class WishlistModel extends Database {
             "SELECT w.product_id
              FROM wishlist w
              JOIN products p ON p.id = w.product_id
-             JOIN categories c ON c.id = p.category_id
-             WHERE w.user_id = ? AND p.status = 1 AND c.status = 1",
+             WHERE w.user_id = ? AND p.status = 1",
             [$userId]
         );
         return array_map('intval', array_column($rows, 'product_id'));
@@ -14,11 +13,24 @@ class WishlistModel extends Database {
 
     public function getProductsByUser($userId) {
         $products = $this->queryAll(
-            "SELECT p.*, c.name AS category_name
+            "SELECT p.*,
+                    COALESCE(inventory.total_stock, 0) AS total_stock,
+                    (SELECT COUNT(*) FROM product_variants pv WHERE pv.product_id = p.id) AS color_count,
+                    CASE WHEN newest_products.id IS NULL THEN 0 ELSE 1 END AS is_new
              FROM wishlist w
              JOIN products p ON p.id = w.product_id
-             JOIN categories c ON c.id = p.category_id
-             WHERE w.user_id = ? AND p.status = 1 AND c.status = 1
+             LEFT JOIN (
+                 SELECT product_id, SUM(stock_quantity) AS total_stock
+                 FROM product_variants
+                 GROUP BY product_id
+             ) inventory ON inventory.product_id = p.id
+             LEFT JOIN (
+                 SELECT id FROM products
+                 WHERE status = 1
+                 ORDER BY created_at DESC, id DESC
+                 LIMIT 4
+             ) newest_products ON newest_products.id = p.id
+             WHERE w.user_id = ?
              ORDER BY w.created_at DESC",
             [$userId]
         );
@@ -52,13 +64,11 @@ class WishlistModel extends Database {
         return $products;
     }
 
-    public function countActiveByUser($userId) {
+    public function countByUser($userId) {
         $row = $this->queryOne(
             "SELECT COUNT(*) AS total
              FROM wishlist w
-             JOIN products p ON p.id = w.product_id
-             JOIN categories c ON c.id = p.category_id
-             WHERE w.user_id = ? AND p.status = 1 AND c.status = 1",
+             WHERE w.user_id = ?",
             [$userId]
         );
         return (int)$row['total'];
@@ -78,8 +88,7 @@ class WishlistModel extends Database {
             $product = $this->queryOne(
                 "SELECT p.id
                  FROM products p
-                 JOIN categories c ON c.id = p.category_id
-                 WHERE p.id = ? AND p.status = 1 AND c.status = 1
+                 WHERE p.id = ? AND p.status = 1
                  FOR UPDATE",
                 [$productId]
             );

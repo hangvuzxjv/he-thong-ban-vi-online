@@ -1,113 +1,125 @@
 <?php require_once APP_ROOT . '/views/client/layouts/header.php'; ?>
 
 <div class="container py-4">
-    <h4 class="fw-bold mb-4"><?= e($title) ?></h4>
+    <?php $accountSection = 'orders'; require APP_ROOT . '/views/client/partials/account-nav.php'; ?>
+    <h1 class="h4 fw-bold mb-4"><?= e($title) ?></h1>
     <?php if (!empty($notice)): ?>
         <?php $flashMessage = $notice; $flashType = 'info'; require APP_ROOT . '/views/client/partials/flash_toast.php'; ?>
     <?php endif; ?>
+
+    <?php
+    $statusTabs = [
+        '' => 'Tất cả',
+        'pending' => 'Chờ xác nhận',
+        'confirmed' => 'Đã xác nhận','packing'=>'Đang đóng gói','shipping'=>'Đang giao hàng','delivered'=>'Giao thành công','delivery_failed'=>'Giao thất bại','returning'=>'Đang hoàn hàng','returned'=>'Đã hoàn hàng',
+        'completed' => 'Hoàn tất',
+        'cancelled' => 'Đã hủy'
+    ];
+    $statusMap = [
+        'pending' => ['Chờ xác nhận', 'order-status-pending'],
+        'packing'=>['Đang đóng gói','order-status-confirmed'],
+        'shipping'=>['Đang giao hàng','order-status-confirmed'],
+        'delivered'=>['Giao thành công','order-status-confirmed'],
+        'delivery_failed'=>['Giao thất bại','order-status-confirmed'],
+        'returning'=>['Đang hoàn hàng','order-status-confirmed'],
+        'returned'=>['Đã hoàn hàng','order-status-confirmed'],
+        'confirmed' => ['Đã xác nhận', 'order-status-confirmed'],
+        'completed' => ['Hoàn tất', 'order-status-completed'],
+        'cancelled' => ['Đã hủy', 'order-status-cancelled']
+    ];
+    $paymentStatusMap = [
+        'unpaid' => ['Chưa thanh toán', 'order-payment-unpaid'],
+        'paid' => ['Đã thanh toán', 'order-payment-paid'],
+        'refund_pending'=>['Chờ hoàn tiền','order-payment-unpaid'],
+                    'failed'=>['Thất bại','order-payment-unpaid'],
+                    'awaiting'=>['Chờ thanh toán','order-payment-unpaid'],
+                    'refunded' => ['Đã hoàn tiền', 'order-payment-refunded']
+    ];
+    ?>
+    <nav class="order-status-tabs mb-4 flex-wrap" aria-label="Lọc đơn hàng">
+        <?php foreach ($statusTabs as $value => $label): ?>
+            <a class="order-status-tab<?= $selectedStatus === $value ? ' is-active' : '' ?>"
+               href="<?= BASE_URL ?>/account/orders<?= $value !== '' ? '?status=' . rawurlencode($value) : '' ?>"
+               <?= $selectedStatus === $value ? 'aria-current="page"' : '' ?>><?= e($label) ?></a>
+        <?php endforeach; ?>
+    </nav>
+
     <?php if (empty($orders)): ?>
         <div class="empty-state">
-            <div class="empty-state-icon mb-3"><i class="bi bi-receipt"></i></div>
-            <h5 class="fw-bold">Bạn chưa có đơn hàng nào</h5>
-            <p class="text-muted mb-3">Đơn hàng sau khi đặt sẽ xuất hiện tại đây.</p>
+            <div class="empty-state-icon mb-3"><i class="bi bi-receipt" aria-hidden="true"></i></div>
+            <h2 class="h5 fw-bold">Không có đơn hàng trong mục này</h2>
+            <p class="text-muted mb-3">Đơn hàng mới sẽ xuất hiện tại đây.</p>
             <a href="<?= BASE_URL ?>/product" class="btn btn-warning">Mua sắm ngay</a>
         </div>
     <?php else: ?>
-        <?php
-        $statusMap = [
-            'pending' => ['Chờ xác nhận', 'bg-warning text-dark'],
-            'confirmed' => ['Đã xác nhận', 'bg-info text-dark'],
-            'completed' => ['Hoàn tất', 'bg-success'],
-            'cancelled' => ['Đã hủy', 'bg-danger']
-        ];
-        $paymentStatusMap = [
-            'unpaid' => ['Chưa thanh toán', 'bg-warning text-dark'],
-            'paid' => ['Đã thanh toán', 'bg-success'],
-            'refunded' => ['Đã hoàn tiền', 'bg-secondary']
-        ];
-        foreach ($orders as $o):
-            $st = $statusMap[$o['status']] ?? ['Không rõ', 'bg-secondary'];
-            $paymentStatus = $paymentStatusMap[$o['payment_status']] ?? ['Không rõ', 'bg-secondary'];
-        ?>
-        <div class="card border-0 shadow-sm mb-3">
-            <div class="card-header bg-white d-flex justify-content-between align-items-center account-order-header">
-                <span class="account-order-meta"><strong>Đơn hàng #<?= e($o['id']) ?></strong> - Ngày đặt: <?= e(date('d/m/Y H:i', strtotime($o['created_at']))) ?></span>
-                <div class="d-flex align-items-center gap-2 account-order-meta">
-                    <span class="badge <?= e($st[1]) ?>"><?= e($st[0]) ?></span>
-                    <?php if ($o['status'] === 'pending'): ?>
-                        <form method="POST" action="<?= BASE_URL ?>/account/cancel/<?= e($o['id']) ?>" onsubmit="return confirm('Bạn có chắc muốn hủy đơn hàng này?')">
-                            <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
-                            <button type="submit" class="btn btn-sm btn-outline-danger">Hủy đơn</button>
-                        </form>
-                    <?php endif; ?>
-                </div>
-            </div>
-            <div class="card-body">
-                <div class="mb-3 small">
-                    <?php
-                    $paymentMethodLabels = [
-                        'COD' => 'COD',
-                        'BANKING' => 'Chuyển khoản (đơn cũ)',
-                        'QR_PAY' => 'QR Pay',
-                        'VNPAY' => 'VNPay'
-                    ];
-                    ?>
-                    <div>Phương thức: <strong><?= e($paymentMethodLabels[$o['payment_method']] ?? $o['payment_method']) ?></strong></div>
-                    <div>Thanh toán: <span class="badge <?= e($paymentStatus[1]) ?>"><?= e($paymentStatus[0]) ?></span></div>
-                </div>
-                <?php if ($o['status'] === 'cancelled' && $o['payment_status'] === 'paid'): ?>
-                    <div class="alert alert-warning small" role="status">Đơn hàng đã hủy nhưng thanh toán đã được ghi nhận. Vui lòng liên hệ cửa hàng để được hỗ trợ hoàn tiền.</div>
-                <?php endif; ?>
-                <?php if (in_array($o['payment_method'], ['QR_PAY', 'BANKING'], true) && $o['payment_status'] === 'unpaid'): ?>
-                    <?php if (!empty($paymentSettings['account_number']) || !empty($bankTransferDetails['account_number'])): ?>
-                        <div class="alert alert-info small" role="status">
-                            <strong>Hướng dẫn chuyển khoản<?= $o['payment_method'] === 'QR_PAY' ? ' QR Pay' : '' ?></strong>
-                            <?php if ($o['payment_method'] === 'QR_PAY' && !empty($paymentSettings['image_filename'])): ?>
-                                <div class="my-2"><img src="<?= BASE_URL ?>/uploads/payment/qr/<?= e($paymentSettings['image_filename']) ?>" alt="Mã QR thanh toán TV Store" class="img-thumbnail" style="max-width: 220px; max-height: 220px;"></div>
-                            <?php endif; ?>
-                            <?php if (!empty($paymentSettings['bank_name']) || !empty($bankTransferDetails['bank_name'])): ?>
-                                <div>Ngân hàng: <?= e($paymentSettings['bank_name'] ?: $bankTransferDetails['bank_name']) ?></div>
-                            <?php endif; ?>
-                            <?php if (!empty($paymentSettings['account_name']) || !empty($bankTransferDetails['account_name'])): ?>
-                                <div>Chủ tài khoản: <?= e($paymentSettings['account_name'] ?: $bankTransferDetails['account_name']) ?></div>
-                            <?php endif; ?>
-                            <div>Số tài khoản: <?= e($paymentSettings['account_number'] ?: $bankTransferDetails['account_number']) ?></div>
-                            <div>Số tiền: <?= number_format($o['total_money']) ?> đ</div>
-                            <div>Nội dung chuyển khoản: <strong><?= e($o['id']) ?></strong></div>
-                        </div>
-                    <?php else: ?>
-                        <div class="alert alert-warning small" role="status">
-                            Thông tin tài khoản nhận chuyển khoản chưa được cấu hình. Vui lòng liên hệ cửa hàng.
-                        </div>
-                    <?php endif; ?>
-                <?php endif; ?>
-                <?php if ($o['payment_method'] === 'VNPAY' && $o['payment_status'] === 'unpaid'
-                    && in_array($o['status'], ['pending', 'confirmed'], true)): ?>
-                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 my-2">
-                        <span class="small text-muted">Thanh toán VNPay chưa hoàn tất.</span>
-                        <form method="POST" action="<?= BASE_URL ?>/payment/retry/<?= e($o['id']) ?>">
-                            <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
-                            <button type="submit" class="btn btn-sm btn-outline-primary">Thanh toán lại</button>
-                        </form>
+        <?php foreach ($orders as $order): ?>
+            <?php
+            $orderStatus = $statusMap[$order['status']] ?? ['Không rõ', 'order-status-unknown'];
+            $paymentStatus = $paymentStatusMap[$order['payment_status']] ?? ['Không rõ', 'order-payment-unknown'];
+            $paymentMethodLabels = [
+                'COD' => 'COD',
+                'BANKING' => 'Chuyển khoản',
+                'QR_PAY' => 'QR Pay',
+                'VNPAY' => 'VNPay'
+            ];
+            ?>
+            <article class="order-list-card">
+                <div class="order-list-heading">
+                    <div>
+                        <strong>Đơn hàng #<?= e($order['id']) ?></strong>
+                        <span class="text-muted"> · <?= e(date('d/m/Y H:i', strtotime($order['created_at']))) ?></span>
                     </div>
-                <?php endif; ?>
-                <?php foreach ($o['items'] as $item): ?>
-                    <div class="d-flex justify-content-between border-bottom py-2 small">
-                        <div>
-                            <strong><?= e($item['product_name']) ?></strong> (Màu: <?= e($item['color_name']) ?>) x <?= e($item['quantity']) ?>
-                            <?php if (!empty($item['custom_note'])): ?>
-                                <div class="text-primary">Ghi chú khắc tên: <?= e($item['custom_note']) ?></div>
-                            <?php endif; ?>
-                        </div>
-                        <span class="fw-bold"><?= number_format($item['price'] * $item['quantity']) ?> đ</span>
+                    <div class="order-list-badges">
+                        <span class="order-status-badge <?= e($orderStatus[1]) ?>"><?= e($orderStatus[0]) ?></span>
+                        <span class="order-status-badge <?= e($paymentStatus[1]) ?>"><?= e($paymentStatus[0]) ?></span>
                     </div>
-                <?php endforeach; ?>
-                <div class="text-end mt-2">
-                    Tổng thanh toán: <strong class="text-danger fs-5"><?= number_format($o['total_money']) ?> đ</strong>
                 </div>
-            </div>
-        </div>
+                <div class="order-list-content">
+                    <div class="order-preview-images" aria-label="Ảnh sản phẩm trong đơn">
+                        <?php foreach ($order['preview_images'] as $thumbnail): ?>
+                            <img src="<?= !empty($thumbnail)
+                                ? e(BASE_URL . '/uploads/products/' . rawurlencode($thumbnail))
+                                : e(BASE_URL . '/assets/client/placeholder.svg') ?>"
+                                 alt="" loading="lazy">
+                        <?php endforeach; ?>
+                        <?php if (empty($order['preview_images'])): ?>
+                            <span class="order-preview-empty"><i class="bi bi-bag" aria-hidden="true"></i></span>
+                        <?php endif; ?>
+                    </div>
+                    <div class="order-list-summary">
+                        <span><?= e($order['item_count']) ?> sản phẩm</span>
+                        <span>Thanh toán: <?= e($paymentMethodLabels[$order['payment_method']] ?? $order['payment_method']) ?></span>
+                        <strong><?= number_format((int)$order['total_money']) ?> đ</strong>
+                    </div>
+                    <div class="order-list-actions">
+                        <a class="btn btn-sm btn-dark" href="<?= BASE_URL ?>/account/orders/detail/<?= e($order['id']) ?>">Xem chi tiết</a>
+                        <?php if ($order['status'] === 'pending' && in_array($order['payment_status'],['unpaid','paid'],true)): ?>
+                            <form method="POST" action="<?= BASE_URL ?>/account/cancel/<?= e($order['id']) ?>"
+                                  onsubmit="return confirm('Bạn có chắc muốn hủy đơn hàng này?')">
+                                <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Hủy đơn</button>
+                            </form>
+                        <?php elseif ($order['status'] === 'pending' && $order['payment_status'] === 'paid'): ?>
+                            <span class="small text-muted">Đơn đã thanh toán, vui lòng liên hệ cửa hàng nếu cần hủy</span>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            </article>
         <?php endforeach; ?>
+
+        <?php if ($pagination['total_pages'] > 1): ?>
+            <nav class="mt-4" aria-label="Phân trang đơn hàng">
+                <ul class="pagination justify-content-center">
+                    <?php for ($page = 1; $page <= $pagination['total_pages']; $page++): ?>
+                        <li class="page-item<?= $page === $pagination['current_page'] ? ' active' : '' ?>">
+                            <a class="page-link"
+                               href="<?= BASE_URL ?>/account/orders?<?= $selectedStatus !== '' ? 'status=' . rawurlencode($selectedStatus) . '&amp;' : '' ?>page=<?= $page ?>"
+                               <?= $page === $pagination['current_page'] ? 'aria-current="page"' : '' ?>><?= $page ?></a>
+                        </li>
+                    <?php endfor; ?>
+                </ul>
+            </nav>
+        <?php endif; ?>
     <?php endif; ?>
 </div>
 

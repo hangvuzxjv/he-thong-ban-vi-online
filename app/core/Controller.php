@@ -13,11 +13,56 @@ class Controller {
 
     public function view($view, $data = []) {
         $data['csrfToken'] = $this->csrfToken();
-        if (strpos($view, 'client/') === 0
-            && isset($_SESSION['user'])
-            && !isset($_SESSION['user']['wishlist_count'])) {
+        if (strpos($view, 'client/') === 0) {
+            $checkoutPath = $this->internalRoutePath('cart/checkout');
+            $checkoutRedirect = rawurlencode($checkoutPath);
+            $data['checkoutAuthUrls'] = [
+                'login' => BASE_URL . '/auth/login?redirect=' . $checkoutRedirect,
+                'register' => BASE_URL . '/auth/register?redirect=' . $checkoutRedirect
+            ];
+            $paymentSettingsModel = $this->model('PaymentSettingsModel');
+            $configuredChat = $paymentSettingsModel->getCustomerChatSettings();
+            $data['tawkChat'] = [
+                'configured' => $configuredChat['enabled'],
+                'enabled' => false,
+                'property_id' => '',
+                'widget_id' => '',
+                'customer' => null,
+                'secure_hash' => '',
+                'login_url' => ''
+            ];
+
+            if ($configuredChat['enabled']) {
+                if (!isset($_SESSION['user'])) {
+                    $data['tawkChat']['login_url'] = BASE_URL . '/auth/login?redirect='
+                        . rawurlencode($this->currentInternalRequestUri());
+                } elseif (is_array($_SESSION['user'])
+                    && in_array($_SESSION['user']['role'] ?? '', ['client', 'customer'], true)) {
+                    $userId = filter_var(
+                        $_SESSION['user']['id'] ?? null,
+                        FILTER_VALIDATE_INT,
+                        ['options' => ['min_range' => 1]]
+                    );
+                    if ($userId !== false) {
+                        $identity = $this->model('ClientUserModel')->getActiveChatIdentity($userId);
+                        if ($identity) {
+                            $data['tawkChat']['enabled'] = true;
+                            $data['tawkChat']['property_id'] = $configuredChat['property_id'];
+                            $data['tawkChat']['widget_id'] = $configuredChat['widget_id'];
+                            $data['tawkChat']['customer'] = [
+                                'name' => $identity['name'],
+                                'email' => $identity['email']
+                            ];
+                            $data['tawkChat']['secure_hash'] =
+                                $paymentSettingsModel->getCustomerChatSecureHash($identity['email']);
+                        }
+                    }
+                }
+            }
+        }
+        if (strpos($view, 'client/') === 0 && isset($_SESSION['user'])) {
             $wishlistModel = $this->model('WishlistModel');
-            $_SESSION['user']['wishlist_count'] = $wishlistModel->countActiveByUser($_SESSION['user']['id']);
+            $_SESSION['user']['wishlist_count'] = $wishlistModel->countByUser($_SESSION['user']['id']);
         }
         extract($data);
         $viewPath = APP_ROOT . '/views/' . $view . '.php';
@@ -28,9 +73,41 @@ class Controller {
         }
     }
 
+    protected function internalRoutePath($route) {
+        $basePath = parse_url(BASE_URL, PHP_URL_PATH);
+        $basePath = is_string($basePath) ? $basePath : '';
+        return '/' . trim(rtrim($basePath, '/') . '/' . ltrim((string)$route, '/'), '/');
+    }
+
     public function redirect($url) {
         header("Location: " . BASE_URL . '/' . ltrim($url, '/'));
         exit();
+    }
+
+    private function currentInternalRequestUri() {
+        $uri = $_SERVER['REQUEST_URI'] ?? '';
+        if (!is_string($uri)
+            || $uri === ''
+            || $uri[0] !== '/'
+            || strncmp($uri, '//', 2) === 0
+            || strpos($uri, '\\') !== false
+            || preg_match('/[\x00-\x20\x7f]/', $uri)) {
+            return '/';
+        }
+
+        $parts = parse_url($uri);
+        $path = is_array($parts) ? rawurldecode($parts['path'] ?? '') : '';
+        if (!is_array($parts)
+            || isset($parts['scheme'])
+            || isset($parts['host'])
+            || $path === ''
+            || $path[0] !== '/'
+            || strncmp($path, '//', 2) === 0
+            || strpos($path, '\\') !== false
+            || preg_match('/[\x00-\x20\x7f]/', $path)) {
+            return '/';
+        }
+        return $uri;
     }
 
     public function requireLogin() {
@@ -53,12 +130,26 @@ class Controller {
         return $_SESSION['csrf_token'];
     }
 
-    public function verifyCsrfToken() {
+    public function verifyCsrfToken($cartAddRequest = false) {
         $token = $_POST['csrf_token'] ?? '';
         if (!is_string($token) || empty($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $token)) {
             http_response_code(403);
-            exit('CSRF token không hợp lệ.');
+            $this->handleCsrfFailure((bool)$cartAddRequest);
         }
+    }
+
+    protected function handleCsrfFailure($cartAddRequest) {
+        exit('CSRF token không hợp lệ.');
+    }
+
+    protected function expectsJsonResponse() {
+        $requestedWith = $_SERVER['HTTP_X_REQUESTED_WITH'] ?? '';
+        if (is_string($requestedWith) && strcasecmp($requestedWith, 'XMLHttpRequest') === 0) {
+            return true;
+        }
+
+        $accept = $_SERVER['HTTP_ACCEPT'] ?? '';
+        return is_string($accept) && stripos($accept, 'application/json') !== false;
     }
 
     public function requirePost() {

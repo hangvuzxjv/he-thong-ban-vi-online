@@ -18,7 +18,7 @@
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Số điện thoại <span class="text-danger">*</span></label>
-                            <input type="text" name="phone" class="form-control" required value="">
+                            <input type="text" name="phone" inputmode="tel" autocomplete="tel" pattern="(?:0|\+84)(?:3[2-9]|5[25689]|7[06789]|8[1-9]|9[0-46-9])[0-9]{7}" title="Số di động Việt Nam bắt đầu bằng 0 hoặc +84, viết liền" class="form-control" required value="">
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Địa chỉ nhận hàng chi tiết <span class="text-danger">*</span></label>
@@ -27,39 +27,55 @@
                         <div class="mb-4">
                             <label class="form-label fw-bold">Phương thức thanh toán</label>
                             <?php if (!array_filter($paymentOptions)): ?>
-                                <div class="alert alert-warning">Hiện chưa có phương thức thanh toán nào được bật. Vui lòng liên hệ cửa hàng.</div>
+                                <?php if(empty($error)): ?><div class="alert alert-warning">Hiện chưa có phương thức thanh toán phù hợp. Vui lòng liên hệ cửa hàng.</div><?php endif; ?>
                             <?php else: ?>
-                                <?php if ($paymentOptions['COD']): ?>
-                                    <div class="form-check">
-                                        <input class="form-check-input" type="radio" name="payment_method" id="cod" value="COD" <?= $selectedPaymentMethod === 'COD' ? 'checked' : '' ?>>
-                                        <label class="form-check-label" for="cod">Thanh toán khi nhận hàng (COD)</label>
-                                    </div>
+                                <?php if (!empty($codEligibility) && $codEligibility['kind'] === 'personalized'): ?>
+                                    <div class="alert alert-info" role="status"><?= e($codEligibility['reason']) ?></div>
+                                <?php elseif (!$paymentOptions['COD'] && !empty($codEligibility['reason'])): ?>
+                                    <div class="alert alert-warning" role="status"><?= e($codEligibility['reason']) ?></div>
+                                <?php elseif (!empty($codEligibility['requires_review'])): ?>
+                                    <div class="alert alert-warning" role="status"><?= e($codEligibility['reason']) ?></div>
                                 <?php endif; ?>
-                                <?php if ($paymentOptions['QR_PAY']): ?>
-                                    <div class="form-check">
-                                        <input class="form-check-input" type="radio" name="payment_method" id="qr-pay" value="QR_PAY" <?= $selectedPaymentMethod === 'QR_PAY' ? 'checked' : '' ?>>
-                                        <label class="form-check-label" for="qr-pay">QR Pay — chuyển khoản thủ công</label>
-                                    </div>
-                                    <div class="small text-muted ms-4 mb-2">
-                                        <?= e($paymentSettings['bank_name']) ?> · <?= e($paymentSettings['account_name']) ?>
-                                        · Tài khoản <?= e($paymentSettings['account_number']) ?>
-                                    </div>
-                                    <img
-                                        src="<?= BASE_URL ?>/uploads/payment/qr/<?= e($paymentSettings['image_filename']) ?>"
-                                        alt="Mã QR thanh toán TV Store"
-                                        class="img-thumbnail ms-4 mb-2"
-                                        style="max-width: 180px; max-height: 180px;">
-                                <?php endif; ?>
-                                <?php if ($paymentOptions['VNPAY']): ?>
-                                    <div class="form-check">
-                                        <input class="form-check-input" type="radio" name="payment_method" id="vnpay" value="VNPAY" <?= $selectedPaymentMethod === 'VNPAY' ? 'checked' : '' ?>>
-                                        <label class="form-check-label" for="vnpay">VNPay Sandbox</label>
-                                    </div>
-                                <?php endif; ?>
+                                <div class="payment-choice-grid">
+                                    <?php if ($paymentOptions['COD']): ?>
+                                        <div class="payment-choice<?= $selectedPaymentMethod === 'COD' ? ' is-selected' : '' ?>">
+                                            <input class="payment-choice-input" type="radio" name="payment_method" id="cod" value="COD" <?= $selectedPaymentMethod === 'COD' ? 'checked' : '' ?>>
+                                            <label class="payment-choice-card" for="cod">
+                                                <span class="payment-choice-icon"><i class="bi bi-cash-coin" aria-hidden="true"></i></span>
+                                                <span class="payment-choice-title">COD</span>
+                                                <span class="payment-choice-description">Trả tiền khi nhận</span>
+                                            </label>
+                                        </div>
+                                    <?php endif; ?>
+                                    <?php if ($paymentOptions['QR_PAY']): ?>
+                                        <div class="payment-choice<?= $selectedPaymentMethod === 'QR_PAY' ? ' is-selected' : '' ?>">
+                                            <input class="payment-choice-input" type="radio" name="payment_method" id="qr-pay" value="QR_PAY" <?= $selectedPaymentMethod === 'QR_PAY' ? 'checked' : '' ?>>
+                                            <label class="payment-choice-card" for="qr-pay">
+                                                <span class="payment-choice-icon"><i class="bi bi-qr-code-scan" aria-hidden="true"></i></span>
+                                                <span class="payment-choice-title">QR Pay</span>
+                                                <span class="payment-choice-description">Chuyển khoản</span>
+                                                <span class="payment-choice-details" data-payment-details="QR_PAY" <?= $selectedPaymentMethod === 'QR_PAY' ? '' : 'hidden' ?>>
+                                                    <?= e($paymentSettings['bank_name']) ?> · <?= e($paymentSettings['account_name']) ?>
+                                                </span>
+                                            </label>
+                                        </div>
+                                    <?php endif; ?>
+                                    <?php if ($paymentOptions['VNPAY']): ?>
+                                        <div class="payment-choice<?= $selectedPaymentMethod === 'VNPAY' ? ' is-selected' : '' ?>">
+                                            <input class="payment-choice-input" type="radio" name="payment_method" id="vnpay" value="VNPAY" <?= $selectedPaymentMethod === 'VNPAY' ? 'checked' : '' ?>>
+                                            <label class="payment-choice-card" for="vnpay">
+                                                <span class="payment-choice-icon"><i class="bi bi-credit-card-2-front" aria-hidden="true"></i></span>
+                                                <span class="payment-choice-title">VNPay</span>
+                                                <span class="payment-choice-description">Trực tuyến</span>
+                                            </label>
+                                        </div>
+                                    <?php endif; ?>
+                                </div>
                             <?php endif; ?>
                         </div>
                         <?php if (array_filter($paymentOptions)): ?>
-                            <button type="submit" class="btn btn-dark btn-lg w-100 fw-bold">Xác nhận đặt hàng (<?= number_format($total) ?> đ)</button>
+                            <input type="hidden" name="idempotency_key" value="<?= e($idempotencyKey) ?>">
+                            <button type="submit" class="btn btn-dark btn-lg w-100 fw-bold" data-order-submit>Xác nhận đặt hàng (<?= number_format($total) ?> đ)</button>
                         <?php endif; ?>
                     </form>
                 </div>
@@ -74,8 +90,11 @@
                         <div class="d-flex justify-content-between align-items-start gap-3 border-bottom py-2 small">
                             <div class="checkout-item-name">
                                 <strong><?= e($item['product_name']) ?></strong> (<?= e($item['color_name']) ?>) x <?= e($item['quantity']) ?>
+                                <?php if (!empty($item['flash_sale_quantity'])): ?>
+                                    <span class="d-block text-danger"><?= e($item['flash_sale_quantity']) ?> giá flash sale<?= !empty($item['regular_quantity']) ? ', ' . e($item['regular_quantity']) . ' giá thường' : '' ?></span>
+                                <?php endif; ?>
                             </div>
-                            <span><?= number_format($item['price'] * $item['quantity']) ?> đ</span>
+                            <span><?= number_format((int)($item['total_price'] ?? 0)) ?> đ</span>
                         </div>
                     <?php endforeach; ?>
                     <div class="d-flex justify-content-between align-items-center gap-3 mt-3">

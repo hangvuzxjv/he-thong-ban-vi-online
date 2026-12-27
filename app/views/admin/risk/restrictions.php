@@ -1,0 +1,16 @@
+<?php require_once APP_ROOT . '/views/admin/layouts/header.php'; ?>
+<h4 class="mb-4"><?= e($title) ?></h4>
+<?php if ($notice): ?><div class="alert alert-success"><?= e($notice) ?></div><?php endif; ?><?php if ($error): ?><div class="alert alert-danger"><?= e($error) ?></div><?php endif; ?>
+<div class="card shadow-sm mb-3"><div class="card-body"><form method="POST" class="row g-2">
+<input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>"><input type="hidden" name="action" value="add">
+<div class="col-md-3"><label class="form-label">Tài khoản</label><select name="user_id" class="form-select"><option value="">Theo tài khoản</option><?php foreach ($customers as $customer): ?><option value="<?= e($customer['id']) ?>"><?= e($customer['fullname'] . ' - ' . $customer['phone']) ?></option><?php endforeach; ?></select></div>
+<div class="col-md-2"><label class="form-label">Số điện thoại</label><input name="phone" class="form-control" placeholder="Hoặc nhập SĐT"></div>
+<div class="col-md-3"><label class="form-label">Lý do bắt buộc</label><input name="reason" class="form-control" required maxlength="500"></div>
+<div class="col-md-2"><label class="form-label">Ngày hết hạn</label><input type="datetime-local" name="expires_at" class="form-control"></div>
+<div class="col-md-2 d-flex align-items-end"><button class="btn btn-danger w-100" type="submit">Thêm hạn chế</button></div>
+</form></div></div>
+<form method="GET" class="mb-3"><div class="input-group"><input type="search" name="search" class="form-control" value="<?= e($search) ?>" placeholder="Tìm tên, email, số điện thoại"><button class="btn btn-primary">Tìm kiếm</button></div></form>
+<div class="card shadow-sm"><div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead class="table-dark"><tr><th>Khách hàng</th><th>Lý do</th><th>Bắt đầu</th><th>Hết hạn</th><th>Người thực hiện</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+<?php if (empty($restrictions)): ?><tr><td colspan="7" class="text-center text-muted py-4">Chưa có hạn chế COD.</td></tr><?php else: foreach ($restrictions as $row): $active=$row['status'] && (empty($row['expires_at']) || strtotime($row['expires_at'])>time()); ?><tr><td><?= e($row['fullname'] ?: $row['normalized_phone']) ?><div class="small text-muted"><?= e($row['email'] ?: '') ?></div></td><td><?= e($row['reason']) ?></td><td><?= e(date('d/m/Y H:i', strtotime($row['starts_at']))) ?></td><td><?= empty($row['expires_at']) ? 'Không thời hạn' : e(date('d/m/Y H:i', strtotime($row['expires_at']))) ?></td><td><?= e($row['actor_name'] ?: '-') ?></td><td><span class="badge <?= $active?'bg-danger':'bg-secondary' ?>"><?= $active?'Đang hạn chế':'Đã khôi phục/Hết hạn' ?></span></td><td><?php if ($active): ?><form method="POST" onsubmit="return confirm('Khôi phục quyền COD?')"><input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>"><input type="hidden" name="action" value="restore"><input type="hidden" name="restriction_id" value="<?= e($row['id']) ?>"><button class="btn btn-sm btn-outline-success">Khôi phục</button></form><?php endif; ?></td></tr><?php endforeach; endif; ?>
+</tbody></table></div><?php require APP_ROOT . '/views/admin/partials/pagination.php'; ?></div>
+<?php require_once APP_ROOT . '/views/admin/layouts/footer.php'; ?>

@@ -9,6 +9,7 @@
             <?php endif; ?>
             <form method="POST">
                 <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                <input type="hidden" name="redirect" value="<?= e($redirect ?? '') ?>">
                 <div class="mb-3">
                     <label class="form-label">Email</label>
                     <input type="email" name="email" class="form-control" required>
@@ -23,7 +24,7 @@
                 <button type="submit" class="btn btn-dark w-100 fw-bold">Đăng nhập</button>
             </form>
             <div class="text-center mt-3 small">
-                Chưa có tài khoản? <a href="<?= BASE_URL ?>/auth/register">Đăng ký ngay</a>
+                Chưa có tài khoản? <a href="<?= BASE_URL ?>/auth/register<?= !empty($redirect) ? '?redirect=' . rawurlencode($redirect) : '' ?>">Đăng ký ngay</a>
             </div>
         </div>
     </div>

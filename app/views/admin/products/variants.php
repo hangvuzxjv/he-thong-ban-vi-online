@@ -24,11 +24,8 @@
                         <label class="form-label">Chọn mã màu hiển thị</label>
                         <input type="color" name="color_code" class="form-control form-control-color" value="#5c3a21">
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label">Số lượng tồn kho</label>
-                        <input type="number" name="stock_quantity" class="form-control" value="10" min="0" required>
-                    </div>
-                    <button type="submit" class="btn btn-primary w-100">Thêm biến thể</button>
+                    <p class="small text-muted">Màu mới có tồn kho ban đầu là 0. Dùng chức năng nhập kho để cập nhật số lượng.</p>
+                    <button type="submit" class="btn btn-primary w-100">Thêm màu sắc</button>
                 </form>
             </div>
         </div>
@@ -56,11 +53,8 @@
                             </td>
                             <td><?= $v['stock_quantity'] ?> chiếc</td>
                             <td>
-                                <form method="POST" action="<?= BASE_URL ?>/admin/product/restockVariant/<?= $v['id'] ?>/<?= $product['id'] ?>" class="d-flex align-items-center gap-2 mb-2">
-                                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
-                                    <input type="number" name="quantity" class="form-control form-control-sm" min="1" max="100000" value="1" aria-label="Số lượng nhập thêm cho <?= htmlspecialchars($v['color_name']) ?>" required>
-                                    <button type="submit" class="btn btn-sm btn-success text-nowrap">Nhập thêm</button>
-                                </form>
+                                <a href="<?= BASE_URL ?>/admin/inventory/import?product_id=<?= e($product['id']) ?>"
+                                   class="btn btn-sm btn-success text-nowrap">Nhập kho</a>
                                 <form method="POST" action="<?= BASE_URL ?>/admin/product/deleteVariant/<?= $v['id'] ?>/<?= $product['id'] ?>" class="d-inline" onsubmit="return confirm('Xóa màu này?')">
                                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
                                     <button type="submit" class="btn btn-sm btn-danger">Xóa</button>

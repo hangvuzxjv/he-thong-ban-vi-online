@@ -1,0 +1,6 @@
+<?php require_once APP_ROOT . '/views/admin/layouts/header.php'; ?>
+<h4 class="mb-4"><?= e($title) ?></h4>
+<div class="card shadow-sm"><div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead class="table-dark"><tr><th>Mã đơn</th><th>Khách hàng</th><th>Loại vi phạm</th><th>Điểm trừ</th><th>Lý do</th><th>Ngày</th><th>Người xác nhận</th><th>Trạng thái</th></tr></thead><tbody>
+<?php if (empty($violations)): ?><tr><td colspan="8" class="text-center text-muted py-4">Chưa có lịch sử vi phạm.</td></tr><?php else: foreach ($violations as $row): ?><tr><td>#<?= e($row['order_id']) ?></td><td><?= e($row['fullname']) ?><div class="small text-muted"><?= e($row['phone']) ?></div></td><td><?= e($row['violation_type'] === 'intentional_fake' ? 'Cố tình đặt hàng giả' : 'Từ chối nhận hàng') ?></td><td><?= e((int)$row['points_delta']) ?></td><td><?= e($row['reason']) ?></td><td><?= e(date('d/m/Y H:i', strtotime($row['reviewed_at']))) ?></td><td><?= e($row['reviewer_name']) ?></td><td><span class="badge <?= $row['status']==='confirmed'?'bg-danger':'bg-secondary' ?>"><?= $row['status']==='confirmed'?'Đã ghi nhận':'Đã hoàn tác' ?></span></td></tr><?php endforeach; endif; ?>
+</tbody></table></div><?php require APP_ROOT . '/views/admin/partials/pagination.php'; ?></div>
+<?php require_once APP_ROOT . '/views/admin/layouts/footer.php'; ?>

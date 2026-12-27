@@ -85,10 +85,6 @@ CREATE TABLE `coupons` (
   `status` TINYINT(1) DEFAULT 1
 ) ENGINE=InnoDB;
 
-INSERT INTO `coupons` (`code`, `discount_type`, `discount_value`, `min_order`, `expiry_date`) VALUES
-('TANTHU30K', 'fixed', 30000, 200000, '2026-12-31'),
-('GIAM10PT', 'percent', 10, 500000, '2026-12-31');
-
 -- 6. Bảng đơn hàng
 CREATE TABLE `orders` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,

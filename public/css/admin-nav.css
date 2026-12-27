@@ -1,0 +1,48 @@
+.admin-nav-group {
+    min-width: 0;
+}
+
+.admin-nav-group-toggle {
+    width: 100%;
+    border-top: 0;
+    border-right: 0;
+    border-bottom: 0;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+}
+
+.admin-nav-group-toggle:focus-visible {
+    outline: 2px solid var(--admin-black);
+    outline-offset: 2px;
+}
+
+.admin-nav-group-chevron {
+    margin-left: auto;
+    font-size: 0.95rem;
+    line-height: 1;
+}
+
+.admin-nav-group-panel {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows 180ms ease;
+}
+
+.admin-nav-group-panel[aria-hidden="true"] {
+    grid-template-rows: 0fr;
+}
+
+.admin-nav-group-panel-inner {
+    display: grid;
+    min-height: 0;
+    gap: 0.2rem;
+    overflow: hidden;
+    padding-top: 0.2rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-nav-group-panel {
+        transition: none;
+    }
+}

@@ -10,6 +10,9 @@ class AuthController extends Controller {
 
     public function login() {
         $error = '';
+        $redirect = $this->safeInternalRedirect(
+            $_POST['redirect'] ?? $_GET['redirect'] ?? ''
+        );
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $emailInput = $_POST['email'] ?? '';
             $passwordInput = $_POST['password'] ?? '';
@@ -37,17 +40,35 @@ class AuthController extends Controller {
                 $user = $this->userModel->findByEmail($email);
                 if ($user && password_verify($password, $user['password'])) {
                     unset($_SESSION['login_attempts'][$attemptKey]);
-                    if ((int)$user['status'] === 0) {
-                        $error = 'Tài khoản của bạn đã bị khóa bởi quản trị viên.';
+                    if ((int)$user['status'] !== 1) {
+                        $error = 'Tài khoản của bạn chưa được kích hoạt hoặc đã bị khóa.';
                     } else {
-                        session_regenerate_id(true);
+                        $preservedCart = is_array($_SESSION['cart'] ?? null)
+                            ? $_SESSION['cart']
+                            : null;
+
+                        if (!session_regenerate_id(true)) {
+                            throw new RuntimeException('Không thể thay mới phiên đăng nhập.');
+                        }
+                        $_SESSION = [];
+                        if ($preservedCart !== null) {
+                            $_SESSION['cart'] = $preservedCart;
+                        }
                         $_SESSION['user'] = [
                             'id' => $user['id'],
                             'name' => $user['fullname'],
                             'email' => $user['email'],
                             'role' => $user['role']
                         ];
-                        $this->redirect($user['role'] === 'admin' ? 'admin' : '');
+                        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+                        if ($user['role'] === 'admin') {
+                            $this->redirect('admin');
+                        }
+                        if ($redirect !== '') {
+                            header('Location: ' . $redirect);
+                            exit();
+                        }
+                        $this->redirect('');
                     }
                 } else {
                     $attempts[] = $now;
@@ -66,12 +87,44 @@ class AuthController extends Controller {
 
         $this->view('client/auth/login', [
             'title' => 'Đăng nhập tài khoản',
-            'error' => $error
+            'error' => $error,
+            'redirect' => $redirect
         ]);
+    }
+
+    private function safeInternalRedirect($value) {
+        if (!is_string($value)) {
+            return '';
+        }
+        $value = trim($value);
+        if ($value === ''
+            || $value[0] !== '/'
+            || strncmp($value, '//', 2) === 0
+            || strpos($value, '\\') !== false
+            || preg_match('/[\x00-\x20\x7f]/', $value)) {
+            return '';
+        }
+
+        $parts = parse_url($value);
+        $path = is_array($parts) ? rawurldecode($parts['path'] ?? '') : '';
+        if (!is_array($parts)
+            || isset($parts['scheme'])
+            || isset($parts['host'])
+            || $path === ''
+            || $path[0] !== '/'
+            || strncmp($path, '//', 2) === 0
+            || strpos($path, '\\') !== false
+            || preg_match('/[\x00-\x20\x7f]/', $path)) {
+            return '';
+        }
+        return $value;
     }
 
     public function register() {
         $error = '';
+        $redirect = $this->safeInternalRedirect(
+            $_POST['redirect'] ?? $_GET['redirect'] ?? ''
+        );
         $oldInput = [
             'fullname' => '',
             'email' => '',
@@ -87,14 +140,14 @@ class AuthController extends Controller {
             $email = is_string($emailInput) ? trim($emailInput) : '';
             $password = is_string($passwordInput) ? $passwordInput : '';
             $confirmPassword = is_string($confirmInput) ? $confirmInput : '';
-            $phone = is_string($phoneInput) ? trim($phoneInput) : '';
+            $phone = is_string($phoneInput) ? OrderFlow::phone($phoneInput) : '';
             $oldInput = [
                 'fullname' => $fullname,
                 'email' => $email,
                 'phone' => $phone
             ];
 
-            if ($fullname === '') {
+            if (!$phone) { $error='Vui lòng nhập số di động Việt Nam hợp lệ.'; } elseif ($fullname === '') {
                 $error = 'Vui lòng nhập họ và tên.';
             } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
                 $error = 'Email không hợp lệ.';
@@ -114,6 +167,10 @@ class AuthController extends Controller {
                         'role' => 'customer',
                         'status' => 1
                     ], ['id' => $userId, 'role' => 'customer']);
+                    if ($redirect !== '') {
+                        header('Location: ' . BASE_URL . '/auth/login?redirect=' . rawurlencode($redirect));
+                        exit();
+                    }
                     $this->redirect('login');
                 } catch (PDOException $e) {
                     if ($e->getCode() !== '23000' || (int)($e->errorInfo[1] ?? 0) !== 1062) {
@@ -127,7 +184,8 @@ class AuthController extends Controller {
         $this->view('client/auth/register', [
             'title' => 'Đăng ký thành viên',
             'error' => $error,
-            'oldInput' => $oldInput
+            'oldInput' => $oldInput,
+            'redirect' => $redirect
         ]);
     }
 
@@ -210,8 +268,42 @@ class AuthController extends Controller {
     public function logout() {
         $this->requirePost();
 
-        unset($_SESSION['user']);
-        session_regenerate_id(true);
+        $user = $_SESSION['user'] ?? null;
+        if (is_array($user) && isset($user['id'])) {
+            $this->logActivity('auth.logout', 'user', (int)$user['id']);
+        }
+
+        $_SESSION = [];
+        $cookieName = session_name();
+        $cookieParams = session_get_cookie_params();
+        $cookieOptions = [
+            'expires' => time() - 42000,
+            'path' => $cookieParams['path'],
+            'secure' => $cookieParams['secure'],
+            'httponly' => $cookieParams['httponly']
+        ];
+        if ($cookieParams['domain'] !== '') {
+            $cookieOptions['domain'] = $cookieParams['domain'];
+        }
+        if (!empty($cookieParams['samesite'])) {
+            $cookieOptions['samesite'] = $cookieParams['samesite'];
+        }
+        if (!setcookie($cookieName, '', $cookieOptions)) {
+            throw new RuntimeException('Không thể xóa cookie phiên đăng nhập.');
+        }
+        if (!session_destroy()) {
+            throw new RuntimeException('Không thể hủy phiên đăng nhập hiện tại.');
+        }
+
+        unset($_COOKIE[$cookieName]);
+        session_id('');
+        if (!session_start()) {
+            throw new RuntimeException('Không thể tạo phiên đăng nhập mới.');
+        }
+        if (!session_regenerate_id(true)) {
+            throw new RuntimeException('Không thể thay mới mã phiên đăng nhập.');
+        }
+        $this->csrfToken();
         $this->redirect('');
     }
 }

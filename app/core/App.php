@@ -7,17 +7,43 @@ class App {
 
     public function __construct() {
         $url = $this->parseUrl();
+        if (isset($url[0]) && in_array(strtolower($url[0]), ['account', 'cart'], true)) {
+            header('Cache-Control: no-store');
+        }
+        if (isset($url[0], $url[1])
+            && strtolower($url[0]) === 'admin'
+            && in_array(strtolower($url[1]), ['coupon', 'coupons'], true)) {
+            (new Controller())->redirect('admin/dashboard');
+        }
         $requiresAdmin = isset($url[0]) && strtolower($url[0]) === 'admin';
-        $requiresLogin = isset($url[0]) && strtolower($url[0]) === 'account';
+        $isGuestOrderDetail = count($url) === 4
+            && strtolower($url[0]) === 'account'
+            && strtolower($url[1]) === 'orders'
+            && strtolower($url[2]) === 'detail'
+            && ctype_digit((string)$url[3])
+            && !empty($_SESSION['guest_orders'][(int)$url[3]]);
+        $requiresLogin = isset($url[0])
+            && strtolower($url[0]) === 'account'
+            && !$isGuestOrderDetail;
 
         if (isset($url[0]) && in_array(strtolower($url[0]), ['login', 'register', 'logout'], true)) {
             $url = ['auth', strtolower($url[0])];
+        }
+        if (isset($url[0]) && strtolower($url[0]) === 'flash-sale') {
+            $url[0] = 'flashSale';
         }
 
         if ($requiresAdmin) {
             (new Controller())->requireAdmin();
         } elseif ($requiresLogin) {
             (new Controller())->requireLogin();
+        }
+
+        if (count($url) === 4
+            && strtolower($url[0]) === 'account'
+            && strtolower($url[1]) === 'orders'
+            && strtolower($url[2]) === 'detail') {
+            $url = ['account', 'orderDetail', $url[3]];
         }
 
         // Kiểm tra nếu URL bắt đầu bằng 'admin'
@@ -80,7 +106,8 @@ class App {
         }
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $this->controller->verifyCsrfToken();
+            $isCartAddRequest = $this->controller instanceof CartController && $this->method === 'add';
+            $this->controller->verifyCsrfToken($isCartAddRequest);
         }
 
         call_user_func_array([$this->controller, $this->method], $this->params);

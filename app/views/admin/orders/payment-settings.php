@@ -63,9 +63,9 @@
                         src="<?= !empty($settings['qr_image_filename']) ? e(BASE_URL . '/uploads/payment/qr/' . $settings['qr_image_filename']) : '' ?>"
                         alt="Xem trước ảnh QR Pay"
                         class="img-thumbnail<?= !empty($settings['qr_image_filename']) ? '' : ' d-none' ?>"
-                        style="max-width: 240px; max-height: 240px;">
+                        style="width: 240px; height: 240px; object-fit: contain; background: #fff;">
                 </div>
-                <div class="col-12 small text-muted">Khi bật QR Pay, trang xác nhận đơn sẽ hiển thị mã QR, số tiền và nội dung chuyển khoản là mã đơn hàng. Admin xác nhận tiền đã nhận trong chi tiết đơn.</div>
+                <div class="col-12 small text-muted">Nên tải ảnh chỉ chứa mã QR, đã cắt gọn. Trang đơn hàng hiển thị mã QR, số tiền và nội dung chuyển khoản dạng TVS+mã đơn. Admin xác nhận tiền đã nhận trong chi tiết đơn.</div>
             </div>
         </div>
     </div>

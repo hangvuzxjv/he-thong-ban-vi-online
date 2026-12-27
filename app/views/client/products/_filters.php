@@ -1,28 +1,25 @@
 <form method="GET" action="<?= BASE_URL ?>/product" class="store-filter-form">
+    <input type="hidden" name="q" value="<?= e($keyword) ?>">
     <input type="hidden" name="sort" value="<?= e($sort) ?>">
+    <?php if (!empty($featuredOnly)): ?>
+        <input type="hidden" name="featured" value="1">
+    <?php endif; ?>
     <div class="filter-field">
-        <label for="<?= e($filterIdPrefix) ?>-keyword">Tìm sản phẩm</label>
-        <input id="<?= e($filterIdPrefix) ?>-keyword" type="search" name="q" class="form-control form-control-sm" value="<?= e($keyword) ?>" placeholder="Tên sản phẩm...">
+        <label class="filter-color-option">
+            <input type="checkbox" name="flash_sale" value="1" <?= !empty($flashSaleOnly) ? 'checked' : '' ?>>
+            <span>Đang flash sale</span>
+        </label>
     </div>
-
-    <fieldset class="filter-field">
-        <legend class="filter-field-label">Danh mục</legend>
-        <div class="filter-category-list">
-            <label class="filter-category-option">
-                <input type="radio" name="cat" value="0" <?= $categoryId === 0 ? 'checked' : '' ?>>
-                <span>Tất cả danh mục</span>
-            </label>
-            <?php foreach ($categories as $cat): ?>
-                <label class="filter-category-option">
-                    <input type="radio" name="cat" value="<?= e($cat['id']) ?>" <?= $categoryId === (int)$cat['id'] ? 'checked' : '' ?>>
-                    <span><?= e($cat['name']) ?></span>
-                </label>
-            <?php endforeach; ?>
-        </div>
-    </fieldset>
-
     <div class="filter-field">
-        <span class="filter-field-label">Khoảng giá (VNĐ)</span>
+        <label class="filter-field-label" for="<?= e($filterIdPrefix) ?>-gender">DÀNH CHO</label>
+        <select id="<?= e($filterIdPrefix) ?>-gender" name="gender" class="form-select form-select-sm">
+            <option value="" <?= $gender === '' ? 'selected' : '' ?>>Tất cả</option>
+            <option value="nam" <?= $gender === 'nam' ? 'selected' : '' ?>>Ví nam</option>
+            <option value="nu" <?= $gender === 'nu' ? 'selected' : '' ?>>Ví nữ</option>
+        </select>
+    </div>
+    <div class="filter-field">
+        <span class="filter-field-label">GIÁ SẢN PHẨM (VNĐ)</span>
         <div class="row g-2">
             <div class="col-6">
                 <label class="visually-hidden" for="<?= e($filterIdPrefix) ?>-min-price">Giá từ</label>
@@ -37,7 +34,7 @@
 
     <?php if (!empty($colors)): ?>
         <fieldset class="filter-field">
-            <legend class="filter-field-label">Màu sắc</legend>
+            <legend class="filter-field-label">MÀU SẮC</legend>
             <div class="filter-color-list">
                 <label class="filter-color-option">
                     <input type="radio" name="color" value="" <?= $colorCode === '' ? 'checked' : '' ?>>
@@ -57,16 +54,12 @@
         </fieldset>
     <?php endif; ?>
 
-    <div class="filter-field">
-        <label for="<?= e($filterIdPrefix) ?>-stock">Tình trạng hàng</label>
-        <select id="<?= e($filterIdPrefix) ?>-stock" name="stock" class="form-select form-select-sm">
-            <option value="all" <?= $availability === 'all' ? 'selected' : '' ?>>Tất cả</option>
-            <option value="in_stock" <?= $availability === 'in_stock' ? 'selected' : '' ?>>Còn hàng</option>
-            <option value="out_of_stock" <?= $availability === 'out_of_stock' ? 'selected' : '' ?>>Hết hàng</option>
-        </select>
-    </div>
     <div class="d-grid gap-2 mt-4">
         <button type="submit" class="btn btn-primary btn-sm">Áp dụng bộ lọc</button>
-        <a href="<?= BASE_URL ?>/product" class="btn btn-outline-secondary btn-sm">Xóa tất cả</a>
+        <?php if (!empty($hasActiveFilters)): ?>
+            <a href="<?= BASE_URL ?>/product" class="store-clear-all">
+                <i class="bi bi-x-lg" aria-hidden="true"></i> Xóa tất cả
+            </a>
+        <?php endif; ?>
     </div>
 </form>

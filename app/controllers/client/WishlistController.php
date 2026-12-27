@@ -20,7 +20,7 @@ class WishlistController extends Controller {
                 ['product_id' => (int)$productId, 'active' => $result]
             );
         }
-        $_SESSION['user']['wishlist_count'] = $wishlistModel->countActiveByUser($_SESSION['user']['id']);
+        $_SESSION['user']['wishlist_count'] = $wishlistModel->countByUser($_SESSION['user']['id']);
         $_SESSION['wishlist_notice'] = $result === null
             ? 'Sản phẩm hiện không còn được bán.'
             : ($result ? 'Đã thêm vào danh sách yêu thích.' : 'Đã xóa khỏi danh sách yêu thích.');
@@ -45,8 +45,24 @@ class WishlistController extends Controller {
                 'active' => false
             ]);
         }
-        $_SESSION['user']['wishlist_count'] = $wishlistModel->countActiveByUser($_SESSION['user']['id']);
-        $_SESSION['wishlist_notice'] = 'Đã xóa khỏi danh sách yêu thích.';
+        $_SESSION['user']['wishlist_count'] = $wishlistModel->countByUser($_SESSION['user']['id']);
+        $message = 'Đã xóa khỏi danh sách yêu thích.';
+        if ($this->expectsJsonResponse()) {
+            $payload = json_encode([
+                'ok' => true,
+                'message' => $message,
+                'wishlist_count' => $_SESSION['user']['wishlist_count'],
+                'product_id' => (int)$productId
+            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+            if ($payload === false) {
+                throw new RuntimeException('Không thể tạo phản hồi JSON cho danh sách yêu thích.');
+            }
+            header('Content-Type: application/json; charset=UTF-8');
+            header('Cache-Control: no-store');
+            echo $payload;
+            exit;
+        }
+        $_SESSION['wishlist_notice'] = $message;
         $this->redirect('account/wishlist');
     }
 

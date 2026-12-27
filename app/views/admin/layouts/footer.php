@@ -3,5 +3,6 @@
     </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="<?= BASE_URL ?>/js/admin-nav.js?v=<?= filemtime(PUBLIC_ROOT . '/js/admin-nav.js') ?>"></script>
 </body>
 </html>

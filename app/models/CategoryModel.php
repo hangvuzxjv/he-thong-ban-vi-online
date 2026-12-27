@@ -14,6 +14,21 @@ class CategoryModel extends Database {
         return $this->lastInsertId();
     }
 
+    public function getOrCreateUncategorizedId() {
+        $category = $this->queryOne(
+            "SELECT id FROM categories
+             WHERE name = ? OR slug = ?
+             ORDER BY id ASC
+             LIMIT 1",
+            ['Chưa phân loại', 'chua-phan-loai']
+        );
+        if ($category) {
+            return (int)$category['id'];
+        }
+
+        return (int)$this->create('Chưa phân loại', 'chua-phan-loai', 'Danh mục mặc định', 1);
+    }
+
     public function update($id, $name, $slug, $description, $status) {
         $sql = "UPDATE categories SET name = ?, slug = ?, description = ?, status = ? WHERE id = ?";
         return $this->execute($sql, [$name, $slug, $description, $status, $id]);

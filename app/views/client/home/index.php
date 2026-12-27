@@ -1,18 +1,14 @@
 <?php
-$heroProduct = $products[0] ?? null;
+$heroProduct = $newProducts[0] ?? null;
 $heroImage = !empty($heroProduct['thumbnail'])
     ? BASE_URL . '/uploads/products/' . rawurlencode($heroProduct['thumbnail'])
     : BASE_URL . '/assets/client/placeholder.svg';
 $banners = is_array($banners ?? null) ? $banners : [];
-$productsByCategory = [];
-foreach ($products as $product) {
-    $productsByCategory[(int)$product['category_id']][] = $product;
-}
 require_once APP_ROOT . '/views/client/layouts/header.php';
 ?>
 
 <?php if (!empty($banners)): ?>
-    <section class="store-banner-section" aria-label="Banner cửa hàng">
+    <section class="store-banner-section store-home-banner-section" aria-label="Banner cửa hàng">
         <div
             id="storeBannerCarousel"
             class="carousel slide store-banner-carousel"
@@ -60,7 +56,7 @@ require_once APP_ROOT . '/views/client/layouts/header.php';
         </div>
     </section>
 <?php else: ?>
-<section class="store-hero">
+<section class="store-hero store-home-banner-section">
     <div class="container">
         <div class="row align-items-center g-4 g-lg-5">
             <div class="col-lg-6 store-hero-copy">
@@ -74,7 +70,7 @@ require_once APP_ROOT . '/views/client/layouts/header.php';
             </div>
             <div class="col-lg-6 store-hero-visual">
                 <div class="store-hero-frame">
-                    <img src="<?= e($heroImage) ?>" alt="<?= e($heroProduct['name'] ?? 'Ví da TV Store') ?>" class="store-hero-image" loading="lazy" onerror="this.onerror=null;this.src='<?= BASE_URL ?>/assets/client/placeholder.svg'">
+                    <img src="<?= e($heroImage) ?>" alt="<?= e($heroProduct['name'] ?? 'Ví da TV Store') ?>" class="store-hero-image" loading="lazy" width="1000" height="1250" onerror="this.onerror=null;this.src='<?= BASE_URL ?>/assets/client/placeholder.svg'">
                 </div>
                 <span class="store-hero-caption"><i class="bi bi-stars me-1" aria-hidden="true"></i>Chế tác để đồng hành mỗi ngày</span>
             </div>
@@ -83,70 +79,96 @@ require_once APP_ROOT . '/views/client/layouts/header.php';
 </section>
 <?php endif; ?>
 
-<div class="container">
-    <section class="store-promises reveal-on-scroll" aria-label="Cam kết của TV Store">
+<section class="store-home-promises-section">
+    <div class="container">
+        <section class="store-promises reveal-on-scroll" aria-label="Cam kết của TV Store">
         <div class="row row-cols-2 row-cols-lg-4 g-0">
             <div class="col"><div class="store-promise"><i class="bi bi-patch-check" aria-hidden="true"></i><span>Da bò thật</span></div></div>
             <div class="col"><div class="store-promise"><i class="bi bi-shield-check" aria-hidden="true"></i><span>Bảo hành 12 tháng</span></div></div>
             <div class="col"><div class="store-promise"><i class="bi bi-arrow-repeat" aria-hidden="true"></i><span>Đổi trả 7 ngày</span></div></div>
             <div class="col"><div class="store-promise"><i class="bi bi-pen" aria-hidden="true"></i><span>Khắc tên laser miễn phí</span></div></div>
         </div>
-    </section>
+        </section>
+    </div>
+</section>
 
-    <section class="store-section reveal-on-scroll">
-        <div class="store-section-heading">
-            <span class="store-eyebrow">Chọn phong cách của bạn</span>
-            <h2 class="store-section-title">Danh mục nổi bật</h2>
-        </div>
-        <div class="row g-3">
-            <?php foreach ($categories as $cat): ?>
-                <?php
-                $categoryProducts = $productsByCategory[(int)$cat['id']] ?? [];
-                $categoryImage = !empty($categoryProducts[0]['thumbnail'])
-                    ? BASE_URL . '/uploads/products/' . rawurlencode($categoryProducts[0]['thumbnail'])
-                    : BASE_URL . '/assets/client/placeholder.svg';
-                $categoryCount = (int)($cat['product_count'] ?? 0);
-                ?>
-                <div class="col-6 col-lg-3">
-                    <a href="<?= BASE_URL ?>/product?cat=<?= e($cat['id']) ?>" class="store-category-card">
-                        <div class="store-category-media">
-                            <img src="<?= e($categoryImage) ?>" alt="<?= e($cat['name']) ?>" class="store-category-image" loading="lazy" onerror="this.onerror=null;this.src='<?= BASE_URL ?>/assets/client/placeholder.svg'">
-                        </div>
-                        <div class="store-category-copy">
-                            <h3><?= e($cat['name']) ?></h3>
-                            <p><?= e($categoryCount) ?> sản phẩm</p>
-                        </div>
-                    </a>
+<?php if (!empty($flashSale) && !empty($flashSale['products'])): ?>
+    <section class="store-flash-sale-section" aria-labelledby="store-flash-sale-title">
+        <div class="container">
+            <div class="store-flash-sale-heading">
+                <div>
+                    <span class="store-flash-sale-kicker"><i class="bi bi-lightning-charge-fill" aria-hidden="true"></i> FLASH SALE</span>
+                    <h2 id="store-flash-sale-title"><?= e($flashSale['sale']['name']) ?></h2>
                 </div>
-            <?php endforeach; ?>
+                <div class="store-flash-sale-countdown"
+                     data-flash-countdown="<?= e($flashSale['sale']['seconds_remaining']) ?>"
+                     data-countdown-prefix="<?= $flashSale['sale']['is_active'] ? 'Kết thúc sau ' : 'Bắt đầu sau ' ?>"></div>
+                <a href="<?= BASE_URL ?>/flash-sale" class="btn btn-light">Xem đợt sale</a>
+            </div>
+            <div class="row g-3 product-grid">
+                <?php foreach ($flashSale['products'] as $productCard): ?>
+                    <div class="col-6 col-lg-3">
+                        <?php require APP_ROOT . '/views/client/partials/product-card.php'; ?>
+                    </div>
+                <?php endforeach; ?>
+            </div>
         </div>
     </section>
+<?php endif; ?>
 
-    <section class="store-section reveal-on-scroll">
+<section class="store-home-products-section store-home-new-section reveal-on-scroll">
+    <div class="container">
         <div class="store-section-heading store-section-heading-row">
             <div>
-                <span class="store-eyebrow">Vừa lên kệ</span>
-                <h2 class="store-section-title">Mẫu mới nhất</h2>
+                <span class="store-home-section-kicker">VỪA LÊN KỆ</span>
+                <h2 class="store-section-title">Sản phẩm mới</h2>
             </div>
-            <a href="<?= BASE_URL ?>/product" class="btn btn-outline-secondary">Xem tất cả <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a>
+            <a href="<?= BASE_URL ?>/product?sort=newest" class="store-home-view-all">Xem tất cả <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a>
         </div>
-        <?php if (empty($products)): ?>
+        <?php if (empty($newProducts)): ?>
             <div class="empty-state text-center">
                 <div class="empty-state-icon mb-3"><i class="bi bi-wallet2" aria-hidden="true"></i></div>
                 <h3 class="h5 fw-bold">Sản phẩm đang được cập nhật</h3>
                 <p class="text-muted mb-0">Vui lòng quay lại sau để khám phá các mẫu ví mới.</p>
             </div>
         <?php else: ?>
-            <div class="row g-3 product-grid">
-                <?php foreach ($products as $productCard): ?>
-                    <div class="col-lg-3 col-md-4 col-6">
+            <div class="row product-grid">
+                <?php foreach ($newProducts as $productCard): ?>
+                    <div class="col-6 col-lg-3">
                         <?php require APP_ROOT . '/views/client/partials/product-card.php'; ?>
                     </div>
                 <?php endforeach; ?>
             </div>
         <?php endif; ?>
-    </section>
-</div>
+    </div>
+</section>
+
+<section class="store-home-products-section store-home-featured-section reveal-on-scroll">
+    <div class="container">
+        <div class="store-section-heading store-section-heading-row">
+            <div>
+                <span class="store-home-section-kicker">ĐƯỢC YÊU THÍCH</span>
+                <h2 class="store-section-title">Sản phẩm nổi bật</h2>
+            </div>
+            <a href="<?= BASE_URL ?>/product?featured=1" class="store-home-view-all">Xem tất cả <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a>
+        </div>
+        <?php if (empty($featuredProducts)): ?>
+            <div class="empty-state text-center">
+                <div class="empty-state-icon mb-3"><i class="bi bi-wallet2" aria-hidden="true"></i></div>
+                <h3 class="h5 fw-bold">Sản phẩm đang được cập nhật</h3>
+                <p class="text-muted mb-0">Vui lòng quay lại sau để khám phá các mẫu ví nổi bật.</p>
+            </div>
+        <?php else: ?>
+            <div class="row product-grid">
+                <?php foreach ($featuredProducts as $productCard): ?>
+                    <div class="col-6 col-lg-3">
+                        <?php require APP_ROOT . '/views/client/partials/product-card.php'; ?>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    </div>
+</section>
 
 <section class="store-personalization reveal-on-scroll" id="personalization">
     <div class="container">
@@ -164,8 +186,9 @@ require_once APP_ROOT . '/views/client/layouts/header.php';
     </div>
 </section>
 
-<div class="container">
-    <section class="store-newsletter reveal-on-scroll">
+<section class="store-home-newsletter-section">
+    <div class="container">
+        <section class="store-newsletter reveal-on-scroll">
         <div class="row align-items-center g-4">
             <div class="col-lg-5">
                 <span class="store-eyebrow">Ở lại cùng TV Store</span>
@@ -183,8 +206,9 @@ require_once APP_ROOT . '/views/client/layouts/header.php';
                 </form>
             </div>
         </div>
-    </section>
-</div>
+        </section>
+    </div>
+</section>
 
 <script src="<?= BASE_URL ?>/assets/client/storefront.js"></script>
 <?php require_once APP_ROOT . '/views/client/layouts/footer.php'; ?>

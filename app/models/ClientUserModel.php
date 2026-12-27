@@ -4,6 +4,24 @@ class ClientUserModel extends Database {
         return $this->queryOne("SELECT * FROM users WHERE email = ?", [$email]);
     }
 
+    public function getActiveChatIdentity($userId) {
+        return $this->queryOne(
+            "SELECT fullname AS name, email
+             FROM users
+             WHERE id = ? AND status = 1 AND role IN ('client', 'customer')",
+            [$userId]
+        );
+    }
+
+    public function getActiveCustomerForCheckout($userId) {
+        return $this->queryOne(
+            "SELECT id, fullname, email, role
+             FROM users
+             WHERE id = ? AND status = 1 AND role IN ('client', 'customer')",
+            [(int)$userId]
+        );
+    }
+
     public function register($fullname, $email, $password, $phone = '') {
         $hash = password_hash($password, PASSWORD_DEFAULT);
         $sql = "INSERT INTO users (fullname, email, password, phone, role, status) VALUES (?, ?, ?, ?, 'customer', 1)";
@@ -96,16 +114,81 @@ class ClientUserModel extends Database {
         }
     }
 
-    public function getOrdersByUser($userId) {
-        return $this->queryAll("SELECT * FROM orders WHERE user_id = ? ORDER BY id DESC", [$userId]);
+    public function getOrdersByUser($userId, $status = '', $page = 1, $perPage = 10) {
+        $where = 'o.user_id = ?';
+        $params = [$userId];
+        if (in_array($status, array_keys(OrderFlow::STATES), true)) {
+            $where .= ' AND o.status = ?';
+            $params[] = $status;
+        }
+
+        $from = ' FROM orders o WHERE ' . $where;
+        return $this->paginate(
+            'SELECT o.*,
+                    COALESCE((SELECT SUM(od.quantity) FROM order_details od WHERE od.order_id = o.id), 0) AS item_count'
+                . $from . ' ORDER BY o.created_at DESC, o.id DESC',
+            'SELECT COUNT(*) AS total' . $from,
+            $params,
+            $page,
+            $perPage
+        );
+    }
+
+    public function getOrderPreviews($orderIds) {
+        $orderIds = array_values(array_filter(array_map('intval', $orderIds), function ($id) {
+            return $id > 0;
+        }));
+        if (!$orderIds) {
+            return [];
+        }
+
+        $placeholders = implode(',', array_fill(0, count($orderIds), '?'));
+        return $this->queryAll(
+            "SELECT od.order_id, p.thumbnail
+             FROM order_details od
+             JOIN product_variants pv ON pv.id = od.variant_id
+             JOIN products p ON p.id = pv.product_id
+             WHERE od.order_id IN ($placeholders)
+             ORDER BY od.order_id DESC, od.id ASC",
+            $orderIds
+        );
+    }
+
+    public function getOrderByIdForUser($orderId, $userId) {
+        return $this->queryOne(
+            'SELECT * FROM orders WHERE id = ? AND user_id = ?',
+            [$orderId, $userId]
+        );
+    }
+
+    public function getGuestOrderById($orderId) {
+        return $this->queryOne(
+            'SELECT * FROM orders WHERE id = ? AND user_id IS NULL',
+            [$orderId]
+        );
     }
 
     public function getOrderDetails($orderId) {
-        $sql = "SELECT od.*, pv.color_name, p.name AS product_name 
+        $sql = "SELECT od.*, pv.color_name, p.id AS product_id, p.name AS product_name, p.thumbnail
                 FROM order_details od
                 JOIN product_variants pv ON od.variant_id = pv.id
                 JOIN products p ON pv.product_id = p.id
                 WHERE od.order_id = ?";
         return $this->queryAll($sql, [$orderId]);
+    }
+
+    public function getReorderItemsForUser($orderId, $userId) {
+        return $this->queryAll(
+            "SELECT od.variant_id, od.quantity, od.custom_note,
+                    pv.color_name, pv.stock_quantity,
+                    p.name AS product_name, p.thumbnail, p.price, p.sale_price
+             FROM orders o
+             JOIN order_details od ON od.order_id = o.id
+             JOIN product_variants pv ON pv.id = od.variant_id
+             JOIN products p ON p.id = pv.product_id
+             WHERE o.id = ? AND o.user_id = ? AND p.status = 1
+             ORDER BY od.id ASC",
+            [$orderId, $userId]
+        );
     }
 }

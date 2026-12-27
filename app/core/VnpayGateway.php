@@ -29,50 +29,113 @@ class VnpayGateway {
             'vnp_CreateDate' => $now->format('YmdHis'),
             'vnp_ExpireDate' => $expire->format('YmdHis')
         ];
-        ksort($inputData, SORT_STRING);
-        $secureHash = hash_hmac('sha512', $this->buildHashData($inputData), $config['hash_secret']);
-        $inputData['vnp_SecureHash'] = $secureHash;
-        return self::SANDBOX_URL . '?' . http_build_query($inputData, '', '&', PHP_QUERY_RFC1738);
+        $hashData = $this->buildHashData($inputData);
+        $secureHash = hash_hmac('sha512', $hashData, $config['hash_secret']);
+        return self::SANDBOX_URL . '?' . $hashData . '&vnp_SecureHash=' . urlencode($secureHash);
     }
 
-    public function verifyResponse($params, $hashSecret) {
-        if (!is_array($params) || !is_string($hashSecret) || $hashSecret === '') {
-            return false;
-        }
-        $providedHash = $params['vnp_SecureHash'] ?? null;
-        if (!is_string($providedHash) || !preg_match('/\A[a-f0-9]{128}\z/i', $providedHash)) {
+    public function verifyResponse($params, $hashSecret, &$diagnostics = null) {
+        $diagnostics = null;
+        if (!is_array($params)) {
             return false;
         }
 
+        $providedHash = $params['vnp_SecureHash'] ?? null;
         $inputData = [];
+        $validParameters = true;
         foreach ($params as $key => $value) {
             if (!is_string($key)) {
-                return false;
+                continue;
             }
             if (strpos($key, 'vnp_') !== 0) {
                 continue;
             }
             if (!is_string($value)) {
-                return false;
+                $validParameters = false;
+                continue;
             }
             if ($key !== 'vnp_SecureHash' && $key !== 'vnp_SecureHashType') {
                 $inputData[$key] = $value;
             }
         }
-        if (!$inputData) {
-            return false;
+
+        $expectedHash = null;
+        if (is_string($hashSecret) && $hashSecret !== ''
+            && $validParameters && $inputData) {
+            $expectedHash = hash_hmac('sha512', $this->buildHashData($inputData), $hashSecret);
         }
 
-        ksort($inputData, SORT_STRING);
-        $expectedHash = hash_hmac('sha512', $this->buildHashData($inputData), $hashSecret);
-        return hash_equals(strtolower($expectedHash), strtolower($providedHash));
+        $isValid = is_string($providedHash)
+            && preg_match('/\A[a-f0-9]{128}\z/i', $providedHash) === 1
+            && is_string($expectedHash)
+            && hash_equals(strtolower($expectedHash), strtolower($providedHash));
+        if (!$isValid) {
+            $diagnostics = $this->buildSignatureDiagnostics(
+                $params,
+                $expectedHash,
+                $providedHash,
+                $hashSecret
+            );
+        }
+        return $isValid;
     }
 
     private function buildHashData($inputData) {
+        ksort($inputData, SORT_STRING);
         $parts = [];
         foreach ($inputData as $key => $value) {
             $parts[] = urlencode((string)$key) . '=' . urlencode((string)$value);
         }
         return implode('&', $parts);
+    }
+
+    private function buildSignatureDiagnostics($params, $expectedHash, $providedHash, $hashSecret) {
+        $receivedParameters = [];
+        foreach ($params as $key => $value) {
+            if (!is_string($key) || strpos($key, 'vnp_') !== 0) {
+                continue;
+            }
+            $diagnosticKey = is_string($hashSecret) && $hashSecret !== ''
+                && strpos($key, $hashSecret) !== false
+                ? '[redacted parameter name]'
+                : $key;
+            if ($key === 'vnp_SecureHash') {
+                $receivedParameters[$diagnosticKey] = $this->signatureSummary($value, $hashSecret);
+            } elseif (!is_string($value)) {
+                $receivedParameters[$diagnosticKey] = '[non-string value]';
+            } elseif (is_string($hashSecret) && $hashSecret !== ''
+                && strpos($value, $hashSecret) !== false) {
+                $receivedParameters[$diagnosticKey] = '[redacted]';
+            } else {
+                $receivedParameters[$diagnosticKey] = $value;
+            }
+        }
+
+        $transactionCode = $params['vnp_TransactionNo'] ?? null;
+        if (!is_string($transactionCode) || $transactionCode === '') {
+            $transactionCode = $params['vnp_TxnRef'] ?? null;
+        }
+        if (is_string($transactionCode) && is_string($hashSecret) && $hashSecret !== ''
+            && strpos($transactionCode, $hashSecret) !== false) {
+            $transactionCode = '[redacted]';
+        }
+        return [
+            'transaction_code' => is_string($transactionCode) ? $transactionCode : null,
+            'received_vnp_parameters' => $receivedParameters,
+            'calculated_signature' => $this->signatureSummary($expectedHash, $hashSecret),
+            'received_signature' => $this->signatureSummary($providedHash, $hashSecret)
+        ];
+    }
+
+    private function signatureSummary($signature, $hashSecret = null) {
+        $prefix = is_string($signature) ? substr($signature, 0, 6) : null;
+        if ($prefix !== null && is_string($hashSecret) && $hashSecret !== ''
+            && strpos($prefix, $hashSecret) !== false) {
+            $prefix = '[redacted]';
+        }
+        return [
+            'length' => is_string($signature) ? strlen($signature) : null,
+            'prefix' => $prefix
+        ];
     }
 }

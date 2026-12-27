@@ -1,4 +1,7 @@
-<?php require_once APP_ROOT . '/views/admin/layouts/header.php'; ?>
+<?php
+$genderLabels = ['nam' => 'Nam', 'nu' => 'Nữ', 'unisex' => 'Unisex'];
+require_once APP_ROOT . '/views/admin/layouts/header.php';
+?>
 
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h4 class="mb-0"><?= $title ?></h4>
@@ -14,20 +17,9 @@
 <div class="card shadow-sm mb-3">
     <div class="card-body">
         <form method="GET" action="<?= BASE_URL ?>/admin/product" class="row g-2 align-items-end">
-            <div class="col-lg-4 col-md-6">
+            <div class="col-lg-3 col-md-6">
                 <label for="product-search" class="form-label">Tìm theo tên</label>
                 <input id="product-search" type="search" name="search" class="form-control" value="<?= e($filters['search']) ?>" placeholder="Tên sản phẩm">
-            </div>
-            <div class="col-lg-3 col-md-6">
-                <label for="product-category" class="form-label">Danh mục</label>
-                <select id="product-category" name="category_id" class="form-select">
-                    <option value="">Tất cả danh mục</option>
-                    <?php foreach ($categories as $category): ?>
-                        <option value="<?= e($category['id']) ?>" <?= $filters['category_id'] === (string)$category['id'] ? 'selected' : '' ?>>
-                            <?= e($category['name']) ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
             </div>
             <div class="col-lg-2 col-md-6">
                 <label for="product-status" class="form-label">Trạng thái</label>
@@ -37,7 +29,16 @@
                     <option value="0" <?= $filters['status'] === '0' ? 'selected' : '' ?>>Đã ẩn</option>
                 </select>
             </div>
-            <div class="col-lg-3 col-md-6 d-flex flex-wrap gap-2 align-items-center">
+            <div class="col-lg-2 col-md-6">
+                <label for="product-gender-filter" class="form-label">Dành cho</label>
+                <select id="product-gender-filter" name="gender" class="form-select">
+                    <option value="">Tất cả</option>
+                    <option value="nam" <?= $filters['gender'] === 'nam' ? 'selected' : '' ?>>Nam</option>
+                    <option value="nu" <?= $filters['gender'] === 'nu' ? 'selected' : '' ?>>Nữ</option>
+                    <option value="unisex" <?= $filters['gender'] === 'unisex' ? 'selected' : '' ?>>Unisex</option>
+                </select>
+            </div>
+            <div class="col-lg-5 col-md-12 d-flex flex-wrap gap-2 align-items-center">
                 <div class="form-check">
                     <input type="checkbox" class="form-check-input" id="out-of-stock" name="out_of_stock" value="1" <?= $filters['out_of_stock'] === '1' ? 'checked' : '' ?>>
                     <label class="form-check-label" for="out-of-stock">Hết hàng</label>
@@ -55,13 +56,23 @@
 
 <div class="card shadow-sm">
     <div class="card-body">
+        <form id="bulk-gender-form" method="POST" action="<?= BASE_URL ?>/admin/product/bulkSetGender"
+              class="d-flex flex-wrap align-items-center gap-2 mb-3">
+            <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+            <span class="fw-semibold me-1">Gán giới tính cho sản phẩm đã chọn:</span>
+            <button type="submit" name="gender" value="nam" class="btn btn-sm btn-outline-primary">Gán Nam</button>
+            <button type="submit" name="gender" value="nu" class="btn btn-sm btn-outline-primary">Gán Nữ</button>
+            <button type="submit" name="gender" value="unisex" class="btn btn-sm btn-outline-secondary">Gán Unisex</button>
+        </form>
         <table class="table table-bordered table-hover align-middle mb-0">
             <thead class="table-dark">
                 <tr>
+                    <th><span class="visually-hidden">Chọn</span></th>
                     <th>ID</th>
                     <th>Hình ảnh</th>
                     <th>Tên ví</th>
-                    <th>Danh mục</th>
+                    <th>Dành cho</th>
+                    <th>Nổi bật</th>
                     <th>Giá bán</th>
                     <th>Tồn kho</th>
                     <th>Trạng thái</th>
@@ -70,19 +81,32 @@
             </thead>
             <tbody>
                 <?php if (empty($products)): ?>
-                    <tr><td colspan="8" class="text-center text-muted py-4">Không có sản phẩm phù hợp.</td></tr>
+                    <tr><td colspan="10" class="text-center text-muted py-4">Không có sản phẩm phù hợp.</td></tr>
                 <?php else: ?>
                 <?php foreach ($products as $p): ?>
                 <tr>
+                    <td>
+                        <input type="checkbox" name="product_ids[]" value="<?= e($p['id']) ?>"
+                               form="bulk-gender-form" aria-label="Chọn <?= e($p['name']) ?>">
+                    </td>
                     <td><?= $p['id'] ?></td>
                     <td>
-                        <img src="<?= BASE_URL ?>/public/uploads/products/<?= htmlspecialchars($p['thumbnail']) ?>" width="60" height="60" class="object-fit-cover rounded border" onerror="this.src='https://placehold.co/60x60?text=Wallet'">
+                        <img src="<?= e(BASE_URL . '/uploads/products/' . rawurlencode($p['thumbnail'])) ?>" width="60" height="60" class="object-fit-cover rounded border" onerror="this.src='https://placehold.co/60x60?text=Wallet'">
                     </td>
                     <td>
                         <div class="fw-bold"><?= htmlspecialchars($p['name']) ?></div>
                         <small class="text-muted"><?= htmlspecialchars($p['material']) ?> | <?= htmlspecialchars($p['dimensions']) ?></small>
                     </td>
-                    <td><?= htmlspecialchars($p['category_name']) ?></td>
+                    <td><?= e($genderLabels[$p['gender']] ?? 'Unisex') ?></td>
+                    <td>
+                        <form method="POST" action="<?= BASE_URL ?>/admin/product/toggleFeatured/<?= e($p['id']) ?>">
+                            <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                            <button type="submit" class="btn btn-sm <?= (int)$p['is_featured'] === 1 ? 'btn-warning' : 'btn-outline-secondary' ?>"
+                                    aria-label="<?= (int)$p['is_featured'] === 1 ? 'Bỏ nổi bật' : 'Đánh dấu nổi bật' ?>: <?= e($p['name']) ?>">
+                                <?= (int)$p['is_featured'] === 1 ? 'Đang bật' : 'Bật' ?>
+                            </button>
+                        </form>
+                    </td>
                     <td>
                         <?php if ($p['sale_price']): ?>
                             <div class="text-danger fw-bold"><?= number_format($p['sale_price']) ?> đ</div>
