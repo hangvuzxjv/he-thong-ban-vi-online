@@ -1,6 +1,6 @@
 # XÂY DỰNG HỆ THỐNG BÁN VÍ TRỰC TUYẾN
 
-**TV STORE – Hệ thống thương mại điện tử kinh doanh ví và phụ kiện da**
+
 
 [Website demo](https://tvstore.site.je) | [Repository GitHub](https://github.com/hangvuzxjv/he-thong-ban-vi-online.git)
 
@@ -384,4 +384,4 @@ Không đưa TmnCode, HashSecret hoặc thông tin tài khoản thật vào mã 
 
 ## Lời cảm ơn
 
-Xin trân trọng cảm ơn cô Phạm Thị Trúc Mai đã hướng dẫn và tạo điều kiện cho nhóm hoàn thành đề tài “Phát triển ứng dụng web với mã nguồn mở”.
+Xin trân trọng cảm ơn cô Phạm Thị Trúc Mai đã hướng dẫn và tạo điều kiện cho nhóm hoàn thành đề tài của môn học “Phát triển ứng dụng web với mã nguồn mở”.
