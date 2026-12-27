@@ -32,9 +32,9 @@
 
 ## Giới thiệu đề tài
 
-TV STORE là hệ thống thương mại điện tử dành cho kinh doanh ví và phụ kiện da. Hệ thống giúp người mua xem sản phẩm, tìm kiếm và lọc theo danh mục, chọn màu hoặc biến thể, thêm vào giỏ hàng và đặt đơn.
+TV STORE là hệ thống website bán ví trực tuyến. Hệ thống giúp người mua xem sản phẩm, tìm kiếm và lọc theo danh mục, chọn màu, thêm vào giỏ hàng và đặt đơn.
 
-Đối tượng sử dụng gồm khách chưa đăng nhập, khách hàng đã đăng nhập và quản trị viên. Hệ thống hỗ trợ quy trình mua hàng, theo dõi đơn, thanh toán COD/QR Pay/VNPay Sandbox, quản lý kho và chống rủi ro COD.
+Đối tượng sử dụng gồm khách chưa đăng nhập, khách hàng đã đăng nhập và quản trị viên. Hệ thống hỗ trợ quy trình mua hàng, theo dõi đơn, thanh toán COD/QR Pay/VNPay Sandbox, quản lý kho và chống rủi ro bom hàng.
 
 ## Công nghệ sử dụng
 
